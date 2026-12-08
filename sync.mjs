@@ -166,7 +166,7 @@ export function extractMakitoFields(pages) {
   throw new Error('Não foi possível ler todos os campos desta fatura.')
 }
 
-async function readMakitoPdf(file) {
+async function readPdfRows(file) {
   if (file.size > 1024 * 1024 || await file.slice(0, 5).text() !== '%PDF-')
     throw new Error('Escolhe um PDF válido até 1 MB.')
   const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/'
@@ -189,7 +189,7 @@ async function readMakitoPdf(file) {
       }
       pages.push(lines.map(line => line.items.sort((a, b) => a.transform[4] - b.transform[4])))
     }
-    return extractMakitoFields(pages)
+    return pages
   } finally {
     await task.destroy()
   }
@@ -1556,7 +1556,26 @@ function start() {
     if (!invoice || !validDay(data.date) || data.date < invoice.date || data.date > today() ||
         !Number.isSafeInteger(data.amount) || data.amount <= 0 || data.amount > invoiceBalance(invoice))
       throw new Error('Confirma a data e o valor do pagamento.')
-    invoice.payments.push({ amount: data.amount, date: data.date, reference: data.reference })
+    invoice.payments.push({ amount: data.amount, date: data.date, reference: data.reference, proof: data.proof })
+  }
+
+  async function encodeProof(file) {
+    if (file.size > 1024 * 1024 || await file.slice(0, 5).text() !== '%PDF-')
+      throw new Error('Escolhe um comprovativo em PDF até 1 MB.')
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    let binary = ''
+    for (let offset = 0; offset < bytes.length; offset += 8192)
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192))
+    return btoa(binary)
+  }
+
+  function downloadProof(pdf, filename) {
+    const url = URL.createObjectURL(new Blob([decode(pdf)], { type: 'application/pdf' }))
+    const link = node('a', '')
+    link.download = filename
+    link.href = url
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   const makitoPdfStatus = element('makito-pdf-status')
@@ -1576,7 +1595,7 @@ function start() {
     makitoPdfStatus.textContent = file ? 'A ler o PDF…' : ''
     if (!file) return
     try {
-      const { number, date, total } = await readMakitoPdf(file)
+      const { number, date, total } = extractMakitoFields(await readPdfRows(file))
       if (read !== makitoRead) return
       if (!validDay(date)) throw new Error('Data de emissão inválida.')
       fields.number.value = number
@@ -1641,9 +1660,13 @@ function start() {
       }))
       const details = node('details', '')
       details.append(node('summary', balance ? 'Registar pagamento' : 'Histórico de pagamentos'))
-      for (const payment of invoice.payments)
-        details.append(node('p', dateLabel.format(new Date(payment.date)) + ' · ' + money.format(payment.amount / 100) +
-          (payment.reference ? ' · ' + payment.reference : '')))
+      for (const [index, payment] of invoice.payments.entries()) {
+        const entry = node('p', dateLabel.format(new Date(payment.date)) + ' · ' + money.format(payment.amount / 100) +
+          (payment.reference ? ' · ' + payment.reference : ''))
+        if (payment.proof) entry.append(' ', button('Descarregar comprovativo', () =>
+          downloadProof(payment.proof, 'Comprovativo-Makito-' + invoice.number + '-' + (index + 1) + '.pdf')))
+        details.append(entry)
+      }
       if (balance) {
         const form = node('form', '')
         const amount = node('input', '')
@@ -1658,17 +1681,48 @@ function start() {
         date.required = true
         const reference = node('input', '')
         reference.maxLength = 120
-        for (const [label, field] of [['Valor pago (€)', amount], ['Data do pagamento', date], ['Referência (opcional)', reference]]) {
+        const proof = node('input', '')
+        proof.type = 'file'
+        proof.accept = '.pdf,application/pdf'
+        const proofStatus = node('p', '')
+        proofStatus.setAttribute('role', 'status')
+        const save = node('button', 'Guardar pagamento')
+        let proofRead = 0
+        proof.onchange = async () => {
+          const read = ++proofRead
+          const file = proof.files[0]
+          proofStatus.textContent = file ? 'A ler o comprovativo…' : ''
+          save.disabled = Boolean(file)
+          if (!file) return
+          try {
+            const rows = await readPdfRows(file)
+            if (read !== proofRead) return
+            const text = rows.flat(2).map(item => item.str).join(' ').replace(/\s+/g, ' ')
+            const value = text.match(/Montante\s*:\s*(\d+(?:[.,]\d{3})*[.,]\d{2})/i)?.[1]
+            const parts = text.match(/Data de Opera[cç][aã]o\s*:\s*(\d{2})[-/](\d{2})[-/](\d{4})/i)
+            const day = parts ? [parts[3], parts[2], parts[1]].join('-') : ''
+            if (!value || !validDay(day)) throw new Error('Campos indisponíveis.')
+            amount.value = value.slice(0, -3).replace(/[.,]/g, '') + ',' + value.slice(-2)
+            date.value = day
+            proofStatus.textContent = 'Valor e data preenchidos a partir do comprovativo.'
+          } catch {
+            if (read === proofRead) proofStatus.textContent = 'Confirma o valor e a data antes de guardar o PDF.'
+          } finally {
+            if (read === proofRead) save.disabled = false
+          }
+        }
+        for (const [label, field] of [['Valor pago (€)', amount], ['Data do pagamento', date], ['Referência (opcional)', reference], ['Comprovativo de pagamento (PDF)', proof]]) {
           const wrapper = node('label', label)
           wrapper.append(field)
           form.append(wrapper)
         }
-        form.append(node('button', 'Guardar pagamento'))
+        form.append(proofStatus, save)
         form.onsubmit = event => {
           event.preventDefault()
           run(async () => {
             await api('/makito-payment', { number: invoice.number, amount: cents(amount.value),
-              date: date.value, reference: reference.value.trim() })
+              date: date.value, reference: reference.value.trim(),
+              proof: proof.files[0] ? await encodeProof(proof.files[0]) : undefined })
             await refresh()
           }, 'Pagamento Makito registado.')
         }
