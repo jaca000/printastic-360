@@ -568,6 +568,8 @@ function start() {
     element('payment-dialog').close()
     element('payment-form').reset()
     paymentReference = undefined
+    element('print-work-sheet').disabled = true
+    element('print-work-sheet').onclick = null
     for (const id of ['queue', 'purchases', 'catalog']) element(id).replaceChildren()
     for (const id of ['product', 'order']) element(id).reset()
     element('order').elements.sku.replaceChildren()
@@ -1740,6 +1742,76 @@ function start() {
     })
   }
 
+  function printWorkSheet(queue, purchases) {
+    const printWindow = window.open('', '_blank')
+    if (!printWindow) throw new Error('Permite abrir a janela da folha de produção.')
+    printWindow.opener = null
+    const doc = printWindow.document
+    doc.title = 'Printastic 360 · Folha de produção'
+    doc.documentElement.lang = 'pt-PT'
+    const add = (parent, tag, content = '') => {
+      const item = doc.createElement(tag)
+      item.textContent = content
+      parent.append(item)
+      return item
+    }
+    add(doc.head, 'style', `
+      :root{font:14px system-ui,sans-serif;color:#14233b}
+      body{max-width:900px;margin:24px auto;padding:0 16px}
+      h1{margin-bottom:4px} h2{margin:20px 0 8px;break-after:avoid}
+      p{margin:0 0 10px}
+      table{border-collapse:collapse;width:100%;margin-bottom:16px}
+      th,td{border-bottom:1px solid #aeb8c6;text-align:left;padding:7px;vertical-align:top;overflow-wrap:anywhere}
+      tr{break-inside:avoid}
+      .check{display:inline-block;width:4mm;height:4mm;border:1px solid currentColor}
+      button{font:inherit;margin:12px 0;padding:7px 14px}
+      @page{size:A4;margin:12mm}
+      @media print{body{margin:0;padding:0;max-width:none}button{display:none}:root{font-size:10pt;color:black}}
+    `)
+    const body = doc.body
+    const currentDate = today()
+    const deadline = due => due ? dateLabel.format(new Date(due)) +
+      (due < currentDate ? ' · Em atraso' : due === currentDate ? ' · Hoje' : '') : 'Sem prazo'
+    const byDeadline = (a, b) => (a.due || '9999').localeCompare(b.due || '9999')
+    add(body, 'h1', 'Folha de produção')
+    add(body, 'p', 'Printastic 360 · ' + dateLabel.format(new Date(currentDate)) +
+      ' · ' + new Set(queue.map(order => order.reference)).size + ' encomenda(s) por concluir')
+    add(body, 'button', 'Imprimir / Guardar PDF').onclick = () => printWindow.print()
+
+    function table(title, headers, rows, emptyMessage) {
+      add(body, 'h2', title)
+      if (!rows.length) {
+        add(body, 'p', emptyMessage)
+        return
+      }
+      const table = add(body, 'table')
+      const header = add(add(table, 'thead'), 'tr')
+      for (const label of headers) add(header, 'th', label).scope = 'col'
+      const bodyRows = add(table, 'tbody')
+      for (const values of rows) {
+        const row = add(bodyRows, 'tr')
+        add(add(row, 'td'), 'span').className = 'check'
+        for (const value of values) add(row, 'td', value)
+      }
+    }
+
+    table('Por produzir', ['Feito', 'Prazo', 'Encomenda / Cliente', 'Produto / Referência', 'Qtd.', 'Por comprar', 'Notas'],
+      [...queue].sort(byDeadline).map(order => [
+        deadline(order.due),
+        order.reference + ' · ' + order.customer,
+        order.product.name + ' · Ref. ' + order.sku,
+        formatQuantity(order.quantity, order.product.unit),
+        order.missing ? formatQuantity(order.missing, order.product.unit) : '—',
+        order.notes || ''
+      ]), 'Sem trabalho pendente.')
+
+    table('Compras necessárias', ['Comprado', 'Prazo', 'Produto / Referência', 'Qtd.', 'Fornecedor'],
+      [...purchases].sort(byDeadline).map(({ product, quantity, due }) => [
+        deadline(due), product.name + ' · Ref. ' + product.sku,
+        formatQuantity(quantity, product.unit), product.supplier || '—'
+      ]), 'Stock suficiente para a fila de produção.')
+  }
+
   async function refresh() {
     const { products, orders, sales, clients, orderHistory, makitoInvoices: invoices, productionLines: lines } = await api()
     productionLines = lines
@@ -1754,6 +1826,9 @@ function start() {
     if (view === 'reports') renderReport()
     renderSales(view)
     const { queue, purchases } = plan(products, orders)
+    const printSheet = element('print-work-sheet')
+    printSheet.disabled = false
+    printSheet.onclick = () => run(() => printWorkSheet(queue, purchases))
     const currentDate = today()
     renderDeliveryAlerts(currentDate)
     renderCustomerAlerts(currentDate)
