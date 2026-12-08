@@ -851,9 +851,9 @@ function start() {
       table{border-collapse:collapse;width:100%}
       th,td{padding:10px 8px;border-bottom:1px solid #d6e1ef;text-align:left}
       th{font-size:.78rem;background:#edf4ff;color:#164580;print-color-adjust:exact}
-      th:not(:first-child),td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
-      td:not(:first-child){white-space:nowrap}
-      td:first-child{overflow-wrap:anywhere}
+      th:nth-last-child(-n+3),td:nth-last-child(-n+3){text-align:right;font-variant-numeric:tabular-nums}
+      td:nth-last-child(-n+3){white-space:nowrap}
+      td:nth-last-child(n+4){overflow-wrap:anywhere}
       tr{break-inside:avoid}
       .amounts{margin:18px 0 0 auto;width:min(100%,285px);break-inside:avoid}
       .amount-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0}
@@ -890,12 +890,16 @@ function start() {
 
     const table = add(doc.body, 'table')
     const headings = add(add(table, 'thead'), 'tr')
-    for (const value of ['Produto', 'Quantidade', 'Preço unitário', 'Total'])
+    const isOrder = sale.kind === 'order'
+    const columns = ['Produto', 'Quantidade', 'Preço unitário', 'Total']
+    if (isOrder) columns.unshift('Referência')
+    for (const value of columns)
       add(headings, 'th', value).scope = 'col'
     const rows = add(table, 'tbody')
     for (const line of sale.lines) {
       const row = add(rows, 'tr')
       const unitPrice = money.format(line.price / 100) + (line.unit === 'meter' ? '/m' : '')
+      if (isOrder) add(row, 'td', line.sku || '—')
       for (const value of [line.name, formatQuantity(line.quantity, line.unit), unitPrice,
         money.format(lineAmount(line) / 100)]) add(row, 'td', value)
     }
@@ -1049,7 +1053,10 @@ function start() {
       }
       const details = node(quote ? 'details' : 'div', '')
       details.append(node(quote ? 'summary' : 'h3', 'Produtos e histórico'))
-      for (const line of sale.lines) details.append(node('p', formatQuantity(line.quantity, line.unit) + ' × ' + line.name))
+      for (const line of sale.lines) {
+        const reference = !quote && line.sku ? ' · Ref. ' + line.sku : ''
+        details.append(node('p', formatQuantity(line.quantity, line.unit) + ' × ' + line.name + reference))
+      }
       if (sale.delivery) details.append(node('p', 'Portes de envio · ' + money.format(sale.delivery / 100)))
       if (!quote && !sale.closedAt && sale.lines.some(isDeliveryLine) && sale.lines.some(line => !isDeliveryLine(line))) {
         details.append(button('Mover linha de portes para Portes de envio', () => run(async () => {
