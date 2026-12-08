@@ -133,6 +133,7 @@
     <a href="#orcamentos" data-view="quotes">Orçamentos</a>
     <a href="#clientes" data-view="clients">Clientes</a>
     <a href="#relatorios" data-view="reports">Relatórios</a>
+    <a href="#makito" data-view="makito">Faturas Makito</a>
     <a href="#produtos" data-view="products">Produtos</a>
     <a href="#oportunidades" data-view="opportunities"><span aria-hidden="true">↗</span> Oportunidades</a>
     <a href="#estudio" data-view="studio"><span aria-hidden="true">✦</span> Estúdio de mockups</a>
@@ -255,6 +256,29 @@
     </form><p id="odoo-result" role="status"></p>
   </section>
 </div>
+<div id="makito-area" hidden>
+  <section>
+    <h2>Faturas Makito</h2>
+    <div class="metrics">
+      <div class="metric"><span>Por pagar</span><strong id="makito-balance"></strong></div>
+      <div class="metric"><span>Em atraso</span><strong id="makito-overdue"></strong></div>
+      <div class="metric"><span>A vencer em 7 dias</span><strong id="makito-soon"></strong></div>
+    </div>
+    <details>
+      <summary>Carregar fatura</summary>
+      <form id="makito-import">
+        <label>Fatura em PDF<input name="pdf" type="file" accept=".pdf,application/pdf" required></label>
+        <label>N.º da fatura<input name="number" maxlength="60" required></label>
+        <label>Data da fatura<input name="date" type="date" required></label>
+        <label>Vencimento<input name="due" type="date" required></label>
+        <label>Total com IVA (€)<input name="total" inputmode="decimal" required></label>
+        <button>Guardar fatura</button>
+      </form>
+    </details>
+    <label>Mostrar<select id="makito-filter"><option value="open">Por pagar</option><option value="overdue">Em atraso</option><option value="paid">Pagas</option><option value="all">Todas</option></select></label>
+    <div id="makito-list"></div>
+  </section>
+</div>
 <div id="reports-area" hidden>
   <section><h2>Relatório de encomendas</h2>
     <form id="report-filter">
@@ -354,5 +378,5 @@
 </div>
 
 </div>
-<script type="module" src="./sync.mjs?v=order-payments-1"></script>
+<script type="module" src="./sync.mjs?v=makito-1"></script>
 </html>

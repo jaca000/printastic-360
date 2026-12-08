@@ -188,6 +188,7 @@ function start() {
   let catalogue = []
   let productsForProfit = []
   let savedSales = []
+  let makitoInvoices = []
   let savedOrderHistory = []
   let productionLines = []
   let savedClients = []
@@ -204,6 +205,8 @@ function start() {
     element('products-area').hidden = next !== 'products'
     element('clients-area').hidden = next !== 'clients'
     element('reports-area').hidden = next !== 'reports'
+    element('makito-area').hidden = next !== 'makito'
+    if (next === 'makito') renderMakito()
     if (next === 'clients') renderClients()
     if (next === 'reports') renderReport()
     const salesView = next === 'orders' || next === 'quotes'
@@ -249,6 +252,7 @@ function start() {
       element('sales-area').hidden = true
       element('clients-area').hidden = true
       element('reports-area').hidden = true
+      element('makito-area').hidden = true
       view = undefined
     }
     localLogin.hidden = open
@@ -273,6 +277,7 @@ function start() {
       binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192))
     }
     const body = JSON.stringify({ salt: session.salt, iv: encode(iv), data: btoa(binary) })
+    if (body.length > 8 * 1024 * 1024) throw new Error('O armazenamento atingiu o limite. Os dados existentes continuam guardados.')
     const revision = await session.remote.write(body, session.revision)
     session.body = body
     session.revision = revision
@@ -324,6 +329,7 @@ function start() {
     if (!data) return {
       products: records.products,
       sales: records.sales ?? [],
+      makitoInvoices: records.makitoInvoices ?? [],
       orderHistory: records.orderHistory ?? [],
       clients: records.clients ?? [],
       productionLines: records.orders,
@@ -333,7 +339,10 @@ function start() {
     for (const key of ['sku', 'name', 'supplier', 'reference', 'customer', 'notes']) {
       if (typeof data[key] === 'string') data[key] = data[key].trim()
     }
-    if (path === '/commercial-followup') {
+    if (path === '/makito-invoice' || path === '/makito-payment') {
+      records.makitoInvoices ??= []
+      updateMakito(records.makitoInvoices, path, data)
+    } else if (path === '/commercial-followup') {
       const client = records.clients?.find(item => item.id === data.id)
       if (!client || !commercialStates.includes(data.state) || !validDay(data.next) ||
           data.next <= today()) throw new Error('Escolhe uma data futura para o seguimento.')
@@ -487,6 +496,9 @@ function start() {
     catalogue = []
     productsForProfit = []
     savedSales = []
+    makitoInvoices = []
+    element('makito-list').replaceChildren()
+    element('makito-import').reset()
     savedOrderHistory = []
     productionLines = []
     savedClients = []
@@ -1479,12 +1491,126 @@ function start() {
     })
   }
 
+  const makitoForm = element('makito-import')
+  const makitoFilter = element('makito-filter')
+  const invoiceBalance = invoice => invoice.total - paidTotal(invoice)
+
+  function updateMakito(invoices, path, data) {
+    const invoice = invoices.find(item => item.number === data.number)
+    if (path === '/makito-invoice') {
+      if (invoice) throw new Error('Já existe uma fatura Makito com esse número.')
+      if (!data.number || !validDay(data.date) || !validDay(data.due) || data.due < data.date || !Number.isSafeInteger(data.total) || data.total <= 0)
+        throw new Error('Confirma o número, as datas e o total da fatura.')
+      invoices.push({ ...data, payments: [] })
+      return
+    }
+    if (!invoice || !validDay(data.date) || data.date < invoice.date || data.date > today() ||
+        !Number.isSafeInteger(data.amount) || data.amount <= 0 || data.amount > invoiceBalance(invoice))
+      throw new Error('Confirma a data e o valor do pagamento.')
+    invoice.payments.push({ amount: data.amount, date: data.date, reference: data.reference })
+  }
+
+  makitoForm.elements.pdf.onchange = () => {
+    const filename = makitoForm.elements.pdf.files[0]?.name
+    const number = filename?.match(/^(\d+)\.pdf$/i)?.[1]
+    if (number) makitoForm.elements.number.value = number
+  }
+  makitoForm.elements.date.onchange = () => {
+    const date = makitoForm.elements.date.value
+    makitoForm.elements.due.value = validDay(date) ? addDays(date, 30) : ''
+  }
+  makitoFilter.onchange = renderMakito
+  makitoForm.onsubmit = event => {
+    event.preventDefault()
+    run(async () => {
+      const fields = makitoForm.elements
+      const file = fields.pdf.files[0]
+      if (!file || file.size > 1024 * 1024 || await file.slice(0, 5).text() !== '%PDF-')
+        throw new Error('Escolhe um PDF válido até 1 MB.')
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      let binary = ''
+      for (let offset = 0; offset < bytes.length; offset += 8192)
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192))
+      await api('/makito-invoice', { number: fields.number.value.trim().toUpperCase(),
+        date: fields.date.value, due: fields.due.value, total: cents(fields.total.value), pdf: btoa(binary) })
+      makitoForm.reset()
+      await refresh()
+    }, 'Fatura Makito guardada.')
+  }
+
+  function renderMakito() {
+    const current = today()
+    const open = makitoInvoices.filter(item => invoiceBalance(item) > 0)
+    const overdue = open.filter(item => item.due < current)
+    const soon = open.filter(item => item.due >= current && item.due <= addDays(current, 7))
+    for (const [id, invoices] of [['balance', open], ['overdue', overdue], ['soon', soon]])
+      element('makito-' + id).textContent = money.format(invoices.reduce((sum, item) => sum + invoiceBalance(item), 0) / 100)
+    const groups = { all: makitoInvoices, open, overdue, paid: makitoInvoices.filter(item => invoiceBalance(item) === 0) }
+    const shown = [...groups[makitoFilter.value]].sort((a, b) => a.due.localeCompare(b.due) || a.number.localeCompare(b.number))
+    list('makito-list', shown, 'Sem faturas neste filtro.', invoice => {
+      const card = node('article', '')
+      const balance = invoiceBalance(invoice)
+      const state = balance === 0 ? 'Paga' : invoice.due < current ? 'Em atraso' : 'Por pagar'
+      card.append(node('strong', 'Fatura ' + invoice.number + ' · ' + state),
+        node('p', 'Emissão ' + dateLabel.format(new Date(invoice.date)) + ' · Vencimento ' + dateLabel.format(new Date(invoice.due))),
+        node('p', 'Total ' + money.format(invoice.total / 100) + ' · Pago ' + money.format(paidTotal(invoice) / 100) +
+          ' · Falta pagar ' + money.format(balance / 100)))
+      card.append(button('Descarregar PDF', () => {
+        const url = URL.createObjectURL(new Blob([decode(invoice.pdf)], { type: 'application/pdf' }))
+        const link = node('a', '')
+        link.download = 'Makito-' + invoice.number + '.pdf'
+        link.href = url
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }))
+      const details = node('details', '')
+      details.append(node('summary', balance ? 'Registar pagamento' : 'Histórico de pagamentos'))
+      for (const payment of invoice.payments)
+        details.append(node('p', dateLabel.format(new Date(payment.date)) + ' · ' + money.format(payment.amount / 100) +
+          (payment.reference ? ' · ' + payment.reference : '')))
+      if (balance) {
+        const form = node('form', '')
+        const amount = node('input', '')
+        amount.inputMode = 'decimal'
+        amount.required = true
+        amount.value = (balance / 100).toFixed(2).replace('.', ',')
+        const date = node('input', '')
+        date.type = 'date'
+        date.min = invoice.date
+        date.max = current
+        date.value = current
+        date.required = true
+        const reference = node('input', '')
+        reference.maxLength = 120
+        for (const [label, field] of [['Valor pago (€)', amount], ['Data do pagamento', date], ['Referência (opcional)', reference]]) {
+          const wrapper = node('label', label)
+          wrapper.append(field)
+          form.append(wrapper)
+        }
+        form.append(node('button', 'Guardar pagamento'))
+        form.onsubmit = event => {
+          event.preventDefault()
+          run(async () => {
+            await api('/makito-payment', { number: invoice.number, amount: cents(amount.value),
+              date: date.value, reference: reference.value.trim() })
+            await refresh()
+          }, 'Pagamento Makito registado.')
+        }
+        details.append(form)
+      }
+      card.append(details)
+      return card
+    })
+  }
+
   async function refresh() {
-    const { products, orders, sales, clients, orderHistory, productionLines: lines } = await api()
+    const { products, orders, sales, clients, orderHistory, makitoInvoices: invoices, productionLines: lines } = await api()
     productionLines = lines
     productsForProfit = products
     catalogue = products.filter(product => !product.archived)
     savedSales = sales
+    makitoInvoices = invoices
+    if (view === 'makito') renderMakito()
     savedClients = clients
     savedOrderHistory = orderHistory
     if (view === 'clients') renderClients()
