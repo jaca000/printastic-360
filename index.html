@@ -272,7 +272,8 @@
         <label>Data da fatura<input name="date" type="date" required></label>
         <label>Vencimento<input name="due" type="date" required></label>
         <label>Total com IVA (€)<input name="total" inputmode="decimal" required></label>
-        <button>Guardar fatura</button>
+        <button id="makito-save">Guardar fatura</button>
+        <p id="makito-pdf-status" role="status"></p>
       </form>
     </details>
     <label>Mostrar<select id="makito-filter"><option value="open">Por pagar</option><option value="overdue">Em atraso</option><option value="paid">Pagas</option><option value="all">Todas</option></select></label>
@@ -378,5 +379,5 @@
 </div>
 
 </div>
-<script type="module" src="./sync.mjs?v=makito-1"></script>
+<script type="module" src="./sync.mjs?v=makito-2"></script>
 </html>

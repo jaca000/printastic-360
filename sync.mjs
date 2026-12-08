@@ -146,6 +146,55 @@ export function editOrder(records, change) {
   records.orders = records.orders.filter(line => line.reference !== sale.reference).concat(rows)
 }
 
+export function extractMakitoFields(pages) {
+  const clean = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, ' ').trim()
+  const text = clean(pages.flat().map(row => row.map(cell => cell.str).join(' ')).join(' '))
+  if (!/makito\.(es|eu)\b/i.test(text)) throw new Error('O PDF não foi reconhecido como uma fatura Makito.')
+  const number = text.match(/Numero (?:Fatura|Factura)\s*:\s*(\d+)/i)?.[1]
+  const dateParts = text.match(/(?:Data Fatura|Fecha Factura)\s*:\s*(\d{2})[/-](\d{2})[/-](\d{4})/i)
+  const date = dateParts ? [dateParts[3], dateParts[2], dateParts[1]].join('-') : ''
+  for (const rows of pages) {
+    for (const [index, row] of rows.entries()) {
+      if (!/TOTAL EURO\b/i.test(clean(row.map(cell => cell.str).join(' ')))) continue
+      for (const amounts of rows.slice(index + 1, index + 4)) {
+        const total = [...amounts].reverse().map(cell => cell.str.trim())
+          .find(value => /^\d+(?:[. ]\d{3})*,\d{2}$/.test(value))
+        if (total && number && date) return { number, date, total: total.replace(/[. ]/g, '') }
+      }
+    }
+  }
+  throw new Error('Não foi possível ler todos os campos desta fatura.')
+}
+
+async function readMakitoPdf(file) {
+  if (file.size > 1024 * 1024 || await file.slice(0, 5).text() !== '%PDF-')
+    throw new Error('Escolhe um PDF válido até 1 MB.')
+  const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/'
+  const pdfjs = await import(base + 'pdf.min.mjs')
+  pdfjs.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs'
+  const task = pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false })
+  try {
+    const pdf = await task.promise
+    const pages = []
+    for (let index = 1; index <= pdf.numPages; index++) {
+      const page = await pdf.getPage(index)
+      const content = await page.getTextContent()
+      const lines = []
+      const items = content.items.filter(item => item.str?.trim() && item.transform)
+        .sort((a, b) => b.transform[5] - a.transform[5])
+      for (const item of items) {
+        const last = lines.at(-1)
+        if (last && Math.abs(last.y - item.transform[5]) <= 2) last.items.push(item)
+        else lines.push({ y: item.transform[5], items: [item] })
+      }
+      pages.push(lines.map(line => line.items.sort((a, b) => a.transform[4] - b.transform[4])))
+    }
+    return extractMakitoFields(pages)
+  } finally {
+    await task.destroy()
+  }
+}
+
 if (typeof document !== 'undefined') start()
 
 function start() {
@@ -1510,10 +1559,37 @@ function start() {
     invoice.payments.push({ amount: data.amount, date: data.date, reference: data.reference })
   }
 
-  makitoForm.elements.pdf.onchange = () => {
-    const filename = makitoForm.elements.pdf.files[0]?.name
-    const number = filename?.match(/^(\d+)\.pdf$/i)?.[1]
-    if (number) makitoForm.elements.number.value = number
+  const makitoPdfStatus = element('makito-pdf-status')
+  const makitoSave = element('makito-save')
+  let makitoRead = 0
+  makitoForm.onreset = () => {
+    makitoRead++
+    makitoSave.disabled = false
+    makitoPdfStatus.textContent = ''
+  }
+  makitoForm.elements.pdf.onchange = async () => {
+    const read = ++makitoRead
+    const fields = makitoForm.elements
+    for (const name of ['number', 'date', 'due', 'total']) fields[name].value = ''
+    const file = fields.pdf.files[0]
+    makitoSave.disabled = Boolean(file)
+    makitoPdfStatus.textContent = file ? 'A ler o PDF…' : ''
+    if (!file) return
+    try {
+      const { number, date, total } = await readMakitoPdf(file)
+      if (read !== makitoRead) return
+      if (!validDay(date)) throw new Error('Data de emissão inválida.')
+      fields.number.value = number
+      fields.date.value = date
+      fields.due.value = addDays(date, 30)
+      fields.total.value = total
+      makitoPdfStatus.textContent = 'Campos preenchidos. Confirma os dados e guarda a fatura.'
+    } catch (error) {
+      if (read !== makitoRead) return
+      makitoPdfStatus.textContent = 'Não foi possível preencher os campos automaticamente. Podes preencher os dados manualmente.'
+    } finally {
+      if (read === makitoRead) makitoSave.disabled = false
+    }
   }
   makitoForm.elements.date.onchange = () => {
     const date = makitoForm.elements.date.value
