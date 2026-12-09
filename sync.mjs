@@ -457,6 +457,11 @@ function start() {
       sale.payments.push({ amount: data.amount, method: data.method, date: data.date })
     } else if (path === '/sales' || path === '/convert') {
       saveSale(records, path, data)
+    } else if (path === '/delete-quote') {
+      const index = records.sales?.findIndex(sale => sale.reference === data.reference &&
+        sale.kind === 'quote' && !sale.converted) ?? -1
+      if (index < 0) throw new Error('O orçamento já foi convertido ou deixou de estar disponível.')
+      records.sales.splice(index, 1)
     } else if (path === '/edit-order') {
       const previous = records.sales?.find(item => item.reference === data.reference)
       const customerInfo = previous?.customer === data.customer ? previous.customerInfo :
@@ -1136,11 +1141,20 @@ function start() {
         try { printSale(sale) } catch (error) { element('status').textContent = error.message }
       }))
       if (quote && sale.converted) card.append(node('p', 'Convertido em encomenda'))
-      if (quote && !sale.converted) card.append(button('Converter em encomenda', () => run(async () => {
-        await api('/convert', { reference: sale.reference })
-        await refresh()
-        selectView('orders')
-      }, 'Encomenda criada e enviada para a fila de produção.')))
+      if (quote && !sale.converted) {
+        card.append(button('Converter em encomenda', () => run(async () => {
+          await api('/convert', { reference: sale.reference })
+          await refresh()
+          selectView('orders')
+        }, 'Encomenda criada e enviada para a fila de produção.')), ' ',
+        button('Eliminar orçamento', () => {
+          if (!window.confirm('Eliminar definitivamente o orçamento ' + sale.reference + ' de ' + sale.customer + '?')) return
+          run(async () => {
+            await api('/delete-quote', { reference: sale.reference })
+            await refresh()
+          }, 'Orçamento eliminado.')
+        }))
+      }
       return card
     })
   }
