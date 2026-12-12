@@ -943,6 +943,23 @@ function start() {
     }, message))
   }
 
+  function readyOrderWhatsApp(sale) {
+    const customer = sale.customerInfo
+    const client = savedClients.find(item => customer?.id && item.id === customer.id) ??
+      savedClients.find(item => clientKey(item.name) === clientKey(sale.customer))
+    const phone = String(client ? client.phone ?? '' : customer?.phone ?? '').trim().replace(/[\s().-]/g, '')
+    const international = phone.startsWith('+') || phone.startsWith('00')
+    let number = phone.replace(/^(?:\+|00)/, '')
+    if (!international && /^[29]\d{8}$/.test(number)) number = '351' + number
+    if (!/^[1-9]\d{9,14}$/.test(number)) return null
+
+    const message = 'Olá, ' + sale.customer + '! A tua encomenda ' + sale.reference +
+      ' já está pronta. Obrigado pela preferência!\nPrintastic_AL'
+    const url = new URL('https://wa.me/' + number)
+    url.searchParams.set('text', message)
+    return url.href
+  }
+
   const orderSearchKey = value => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '')
     .toLocaleLowerCase('pt-PT')
 
@@ -1131,6 +1148,11 @@ function start() {
           const collect = button('Registar pagamento', () => openPayment(sale))
           collect.className = 'order-collect'
           card.append(collect)
+        }
+        if (state === 'ready') {
+          const url = readyOrderWhatsApp(sale)
+          if (url) actions.append(button('Avisar por WhatsApp', () => window.open(url, '_blank', 'noopener,noreferrer')))
+          else actions.append(node('p', 'Adiciona um número válido à ficha do cliente para o avisares por WhatsApp.'))
         }
         if (state === 'ready' && payment === 'paid') actions.append(orderAction(sale, 'Fechar encomenda', 'close', 'Encomenda fechada. Disponível no histórico e nos relatórios.'))
       }
