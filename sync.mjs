@@ -263,7 +263,7 @@ function start() {
   const frame = element('app-view')
   const tabs = [...menu.querySelectorAll('[data-view]')]
   const screens = {
-    opportunities: { url: './oportunidades.html?panel=1', title: 'Oportunidades' },
+    opportunities: { url: './oportunidades.html?panel=1&v=focus1', title: 'Oportunidades' },
     studio: { url: './mockup.html?panel=1', title: 'Estúdio de mockups' }
   }
   let view
@@ -274,6 +274,19 @@ function start() {
   let savedOrderHistory = []
   let productionLines = []
   let savedClients = []
+
+  function updateOpportunities() {
+    if (!vaultSession || menu.hidden || frame.hidden || frame.title !== screens.opportunities.title) return
+    const sales = new Map([...savedOrderHistory, ...savedSales.filter(s => s.kind === 'order')]
+      .map(s => [s.reference, s]))
+    frame.contentWindow?.postMessage({type:'printastic-insights',
+      history:[...sales.values()].map(s => ({customer:s.customer, names:(s.lines || []).map(l => l.name)})),
+      stock:catalogue.filter(p => /makito|stricker|garrampa/i.test(p.supplier) && p.unit !== 'meter')
+        .map(({name,supplier,url,cost,personalization,packing,shipping,photo,photoUrl,sku}) =>
+          ({name,supplier,url,cost,personalization,packing,shipping,photo,photoUrl,sku}))
+    }, location.origin)
+  }
+  frame.addEventListener('load', updateOpportunities)
 
   function selectView(next, reload = false) {
     if (!vaultSession || menu.hidden) return
@@ -1993,6 +2006,7 @@ function start() {
     if (view === 'makito') renderMakito()
     savedClients = clients
     savedOrderHistory = orderHistory
+    updateOpportunities()
     if (view === 'clients') renderClients()
     if (view === 'reports') renderReport()
     renderSales(view)

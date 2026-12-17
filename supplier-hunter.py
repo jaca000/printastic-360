@@ -13,6 +13,8 @@ import requests
 from bs4 import BeautifulSoup
 
 SOURCES = [
+    ("Garrampa", "PT", "https://garrampa.pt/c/acessorios-lar", 'a[href*="/p/"]'),
+    ("Paul Stricker", "PT", "https://stricker-europe.com/pt/catalogo/bebidas-garrafas-de-desporto/94448/", 'a[href*="/pt/catalogo/"]'),
     ("Print e Poupe", "PT", "https://printepoupe.com/loja/novidades", "h4 a, .product-thumb h4 a"),
     ("Cola-me", "PT", "https://www.colame.net/loja/", "a.woocommerce-LoopProduct-link, a.woocommerce-loop-product__link"),
     ("Sublimet", "ES", "https://www.sublimet.com/es/productos-nuevos/", ".product-title a, .product-miniature h2 a, .product-miniature h3 a"),
@@ -26,17 +28,9 @@ BRILDOR_FICHAS = (
     "https://www.brildor.com/pt/puzzle-cartao-sublimaveis",
     "https://www.brildor.com/pt/placas-bambu",
 )
-PRODUCTS = [
-    (r"fotopain|ard[oó]sia|moldura|lumin[aá]ria|\bled\b|luz noturna", "Cria uma peça fotográfica com dedicatória e uma opção com embalagem de oferta", "Famílias, escolas e associações", ""),
-    (r"puzzle|quebra.cabe|jogo|domin[oó]", "Transforma uma fotografia ou ilustração original num jogo personalizado", "Escolas, famílias e eventos", ""),
-    (r"corti[cç]a|madeira|bambu|\bmdf\b|t[aá]bua|placa|acr[ií]lic", "Prepara uma coleção de placas de porta, marcadores de mesa ou peças de reconhecimento para equipas", "Empresas, eventos e associações", ""),
-    (r"lancheir|estojo|necessaire|marmita|organizador|porta.cart[oõ]es|guarda.chuva", "Mostra uma versão com nome e outra com identidade visual para encomendas de equipa", "Empresas, escolas e comércio", ""),
-    (r"natal|navidad|advento", "Enfeite ou presente de Natal com nome e ano", "Famílias e empresas", "Natal"),
-    (r"camiset|t-shirt|avental|delantal|sweat|gorro|bon[eé]", "Identidade da equipa à frente e nome na manga, por DTF têxtil conforme o tecido", "Equipas, comércio e associações", ""),
-    (r"caneca|taza|ch[aá]vena|garrafa|botella|vaso|copo", "Nome e grafismo a condizer com a campanha; confirmar revestimento e técnica", "Empresas, famílias e eventos", ""),
-    (r"saco|bolsa|mochila|tote|t[aá]bua|bambu|rel[oó]gio", "Pequena coleção com iniciais e opção de logótipo para encomendas em quantidade", "Comércio, empresas e eventos", ""),
-    (r"iman|[ií]m[aã]|moldura|fotopain|azulej|chaveiro|llavero|porta-chaves|puzzle|pulseira|pulsera|cadern|bloco|esferogr[aá]fica", "Edição com nome, data e motivo gráfico alusivo à ocasião", "Famílias, empresas e associações", ""),
-]
+RULES = [['Troféus', 'trofe|trofeo|medalh|medall|galard', 1.5, 'Clubes e associações', 'Grava o emblema, o escalão e a data do torneio'], ['Agendas', 'agend|cadern|cuaderno|bloco de notas', 1.2, 'Empresas e professores', 'Cria uma capa com iniciais e um grafismo da profissão'], ['Porta-chaves', 'porta.chav|llavero|chaveiro', 0.45, 'Escolas, clubes e eventos', 'Combina o nome com uma pequena ilustração da turma ou equipa'], ['Natal', 'bola.*natal|adorno.*navidad|enfeite.*natal', 0.7, 'Famílias', 'Cria um enfeite com nome e ano para a árvore'], ['Fotografia', 'fotopain|fotopanel|ardosia|pizarra|moldura|azulejo|luminaria|almofada|cojin', 2.0, 'Famílias e casais', 'Combina uma fotografia com uma dedicatória e a data especial'], ['Jogos', 'puzzle|quebra.cabe|domino', 1.5, 'Famílias e escolas', 'Transforma uma fotografia da turma num puzzle de final de ano'], ['Canecas', 'caneca|taza|chavena', 1.0, 'Famílias e professores', 'Ilustra uma profissão com o nome e uma frase divertida'], ['Garrafas e copos', 'garrafa|botella|copo|vaso termico', 1.2, 'Clubes e empresas', 'Aplica o emblema da equipa e um nome diferente em cada peça'], ['Têxtil', 'camiset|t.shirt|avental|delantal|sweat|gorro|bone(s)?\\b', 2.0, 'Equipas e comércio local', 'Prepara um conjunto com logótipo à frente e nome nas costas'], ['Mochilas e sacos', 'mochila|saco de algod|tote', 1.5, 'Escolas e associações', 'Aplica o símbolo do grupo e as iniciais de cada participante'], ['Escolar', 'estojo|lancheira|marmita|graduad', 1.0, 'Escolas e finalistas', 'Combina o nome com a mascote da turma'], ['Cerimónias', 'batizad|comunh|casamento|marcador de mesa', 0.8, 'Famílias e organizadores de eventos', 'Cria uma lembrança com monograma e data da cerimónia'], ['Madeira e acrílico', 'madeira|madera|bambu|cortica|corcho|\\bmdf\\b|acrilic|tabua|placa', 1.5, 'Empresas e eventos', 'Prepara uma gravação com monograma e data comemorativa']]
+DENY = re.compile('telemov|telefone|movil|celular|smartphone|iphone|airpod|ipad|tablet|auricular|fones?\\b|headphone|earbud|altifalante|altavoz|coluna de som|bluetooth|carregador|cargador|power.?bank|wireless|sem fios|usb|smartwatch|eletron|electron|samsung|xiaomi|capas?\\b|fundas?\\b|carcasa|impressora|impresora|prensa|tinta|maquina|papel |pelicula|bobina|resistencia|recambio|repuesto')
+PRODUCTS = [(pattern, idea, audience, "Natal" if label=="Natal" else "") for label, pattern, cost, audience, idea in RULES]
 EXCLUDE = re.compile(r"impresora|impressora|plancha|prensa|recambio|resist[eê]ncia|consum[ií]ve|bobina|papel|tinta|pel[ií]cula|plotter|maquina|m[aá]quina|software|grabadora|cortadora|laserpecker|xTool|engraver|cutter|fecho da|fita term|acess[oó]ri[oa] para prens|repuesto|cabe[cç]al de impress", re.I)
 PRICE = re.compile(r"(?:€\s*)?\d[\d .]*[,.]\d{2}\s*€|€\s*\d[\d .]*[,.]\d{2}")
 AGENT = "Printastic360Catalog/1.0"
@@ -70,6 +64,9 @@ def permitted(url):
 
 
 def product_family(name):
+    name = "".join(c for c in unicodedata.normalize("NFD", name.lower()) if not unicodedata.combining(c))
+    if DENY.search(name):
+        return len(PRODUCTS)
     return next((index for index, row in enumerate(PRODUCTS) if re.search(row[0], name, re.I)), len(PRODUCTS))
 
 
@@ -101,13 +98,8 @@ def records(supplier, country, source, selector, season):
         name_node = anchor.select_one(".woocommerce-loop-product__title, h2, h3")
         name = (name_node or anchor).get_text(" ", strip=True)
         name = unicodedata.normalize("NFC", name).strip()
-        match = next((row for row in PRODUCTS if re.search(row[0], name, re.I)), None)
-        if not match and re.search(
-            r"personaliz|sublim[aá]v|sublimab|para sublima|por personalizar|grava[cç][aã]o|grabado|laser",
-            price_area.get_text(" ", strip=True), re.I
-        ):
-            match = ("", "Testar uma personalização com nome, grafismo ou logótipo sobre a área aplicável",
-                     "Empresas, famílias e eventos", "")
+        family = product_family(name)
+        match = PRODUCTS[family] if family < len(PRODUCTS) else None
         if href in seen or len(name) < 4 or len(name) > 170 or not match or EXCLUDE.search(name):
             continue
         if match[3] == "Natal" and "Natal" not in season:
@@ -183,13 +175,13 @@ def select_edition(candidates, previous, today, limit=16):
     current_urls = {entry["url"] for entry in selected}
     remaining = [item for item in candidates if item["url"] not in current_urls]
     while len(selected) < limit:
-        eligible = [item for item in remaining if identity(item) not in names]
+        eligible = [item for item in remaining if identity(item) not in names and families.get(product_family(item["name"]), 0) < 2]
         if not eligible:
             break
         item = min(eligible, key=lambda entry: (
+            families.get(product_family(entry["name"]), 0),
             last_shown.get(entry["url"], ""),
             counts.get(entry["supplier"], 0),
-            families.get(product_family(entry["name"]), 0),
             first_seen.get(entry["url"], today) != today,
             entry["name"].casefold(),
             entry["url"],

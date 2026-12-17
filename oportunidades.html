@@ -5,7 +5,7 @@
 .product-image{display:block;width:100%;height:160px;object-fit:contain;border-radius:10px;background:#fff;margin-bottom:12px}.tools input{padding:8px;border:1px solid #6d7b96;border-radius:7px}.tools label{flex:1;min-width:140px}
 </style>
 <link rel="stylesheet" href="./identidade.css">
-<script>
+<style>main .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px}article{min-width:0;overflow-wrap:anywhere}article button{margin:6px 6px 0 0;font-size:14px}article details{margin:14px 0}article summary{cursor:pointer;font-weight:700}article input{width:100%;padding:6px;border-radius:6px;border:1px solid #97aeca}article label{margin:8px 0}article strong{display:block;color:#087766;margin:10px 0}article textarea{min-height:110px;background:white;color:#183150}article .secondary{background:#e8eff9;color:#214069}</style><script>
 if (window.parent === window) {
   location.replace('./');
 } else {
@@ -21,13 +21,13 @@ if (window.parent === window) {
 </script>
 </head><body><main>
 
-<header><h1>Oportunidades de venda</h1><p>Produtos de fornecedores de Portugal e Espanha, com ideias para personalizar e vender.</p><p id="automatic" role="status">A procurar a última edição automática…</p></header>
+<header><h1>Oportunidades de venda</h1><p><span id="calendar"></span></p><p id="automatic" role="status">A procurar a última edição automática…</p></header>
 <div class="tools" id="opportunity-tools" hidden>
-  <label>Edição<select id="edition"></select></label>
+  <label>Mostrar<select id="mode"><option value="">Sugestões</option><option value="fav">Favoritos de todas as edições</option><option value="hidden">Ocultados</option></select></label><label>Edição<select id="edition"></select></label>
   <label>Fornecedor<select id="supplier"></select></label>
   <label>Pesquisar<input id="opportunity-search" type="search" placeholder="Produto ou ideia"></label>
 </div>
-<p id="status" role="status"></p>
+<small>Preferências guardadas neste navegador. Podes recuperar artigos e categorias em Ocultados.</small><p id="status" role="status"></p>
 <div class="cards" id="results"></div>
 </main>
-<script type="module" src="./oportunidades.mjs?v=catalogo2"></script></body></html>
+<script type="module" src="./oportunidades.mjs?v=focus1"></script></body></html>
