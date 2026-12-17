@@ -1,3 +1,36 @@
+export function mergeHub(records, rows, since) {
+  if (!Array.isArray(rows)) throw new Error('Resposta inválida do Hub')
+  const known = new Set([...(records.sales ?? []), ...records.orders].map(item => item.reference))
+  const completed = new Map((records.sales ?? []).filter(sale => sale.hub).map(sale => [sale.reference, sale.hub]))
+  const pending = records.hubPending ??= []
+  const byId = new Map(pending.map(item => [item.reference, item]))
+  let changed = false
+  for (const row of rows) {
+    const reference = row.pedidoID
+    const type = String(row.tipoPedido ?? '').trim().toUpperCase()
+    const time = Date.parse(row.data)
+    if (!['DTF','UV DTF','DTF UV','SUBLIMAÇÃO','SUBLIMACAO'].includes(type) ||
+        !/^Pedido-[A-Za-z0-9_-]+$/i.test(reference) ||
+        !Number.isFinite(time) || time < since || !row.nome) continue
+    const existing = byId.get(reference) ?? completed.get(reference)
+    if (existing) {
+      if (row.uploads && existing.uploads !== row.uploads) {
+        existing.uploads = row.uploads
+        changed = true
+      }
+      continue
+    }
+    if (known.has(reference) || row.estado === 'Concluído') continue
+    const item = { reference, customer: String(row.nome), type, time,
+      phone: row.telemovel, email: row.email, address: row.morada,
+      delivery: row.tipoEntrega, notes: row.observacoes, canva: row.canvaLink, uploads: row.uploads }
+    pending.push(item)
+    byId.set(reference, item)
+    changed = true
+  }
+  return changed
+}
+
 import { connectVault } from './vault-client.mjs'
 
 const roundQuantity = value => Math.round(value * 100) / 100
@@ -293,6 +326,7 @@ function start() {
     if (open) {
       selectView(initialView)
     } else {
+      renderHub([])
       frame.hidden = true
       frame.removeAttribute('src')
       sessionStorage.removeItem('printastic360-mockup-product')
@@ -354,12 +388,95 @@ function start() {
     return session
   }
 
+  let hubEditing
+  let hubBusy = false
+  const hubUrl = 'https://script.google.com/macros/s/AKfycbz1pSn2pa3bUHKZrlWBL1_x0ApuPRsYRbtNOBSoV_3S9mOr9Ap4Vb-ILRcs4XFwcT2E/exec'
+  function renderHub(items) {
+    const list = element('hub-list')
+    list.replaceChildren()
+    for (const item of items.slice().reverse()) {
+      const card = node('details', '')
+      card.append(node('summary', [item.reference, item.customer, item.type].join(' · ')))
+      const info = node('p', [item.phone, item.email, item.address, item.delivery,
+        item.notes, item.canva, item.uploads].filter(Boolean).join('\n'))
+      info.style.whiteSpace = 'pre-wrap'
+      info.style.overflowWrap = 'anywhere'
+      const button = node('button', 'Completar encomenda')
+      button.type = 'button'
+      button.onclick = () => {
+        if (element('sale-editor').open && !confirm('Abrir esta ficha e descartar as alterações por guardar?')) return
+        resetSale('orders')
+        hubEditing = item.reference
+        const form = salesForm.elements
+        form.reference.value = item.reference
+        form.reference.readOnly = true
+        form.customer.value = item.customer
+        form.notes.value = [item.type, item.phone, item.email, item.delivery, item.notes].filter(Boolean).join(' · ')
+        salesForm.querySelector('[name=quantity]').value = ''
+        element('sales-title').textContent = 'Completar ' + item.reference
+        element('cancel-order-edit').hidden = false
+        element('sale-editor').hidden = false
+        element('sale-editor').open = true
+        form.customer.focus()
+      }
+      card.append(info, button)
+      list.append(card)
+    }
+  }
+
+  async function syncHub() {
+    const session = vaultSession
+    if (!session || hubBusy || document.hidden) return
+    hubBusy = true
+    try {
+      const response = await fetch(hubUrl + '?action=listarPedidos&nocache=' + Date.now(),
+        { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(25000) })
+      if (!response.ok) throw new Error()
+      const rows = await response.json()
+      await navigator.locks.request(vaultKey, async () => {
+        if (session !== vaultSession) return
+        const records = await readVault(session)
+        const since = records.hubSince ?? Date.parse('2026-12-17T12:33:06Z')
+        if (mergeHub(records, rows, since) && session === vaultSession) {
+          records.hubSince = since
+          try {
+            await saveVault(session, records)
+          } catch (error) {
+            if (!error.message.includes('noutro computador')) throw error
+            const latest = await session.remote.read()
+            if (!latest || session !== vaultSession) throw error
+            const updated = await readVault({ ...session, ...latest })
+            if (session !== vaultSession) return
+            if (mergeHub(updated, rows, since)) {
+              updated.hubSince ??= since
+              await saveVault({ ...session, ...latest }, updated)
+            }
+            if (session === vaultSession) {
+              renderHub(updated.hubPending ?? [])
+              element('hub-status').textContent = 'Dados alterados noutro dispositivo. Reabre a aplicação antes de editar.'
+            }
+            return
+          }
+          if (session === vaultSession) renderHub(records.hubPending)
+        }
+      })
+      if (session === vaultSession) element('hub-status').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-PT')
+    } catch (error) {
+      if (session === vaultSession) element('hub-status').textContent = 'Sincronização pendente. Se alteraste dados noutro dispositivo, volta a abrir a aplicação.'
+    } finally {
+      hubBusy = false
+    }
+  }
+  setInterval(syncHub, 60000)
+  document.addEventListener('visibilitychange', syncHub)
+
   async function unlock(credentials) {
     const initialView = tabs.find(tab => tab.hash === location.hash)?.dataset.view
     vaultSession = await access(credentials)
     try {
       await refresh()
       loginState(true, initialView)
+      void syncHub()
     } catch (error) {
       vaultSession = undefined
       tabSession(null)
@@ -376,6 +493,7 @@ function start() {
   async function updateBrowserData(path, data) {
     const records = await readVault(vaultSession)
     if (!data) return {
+      hubPending: records.hubPending ?? [],
       products: records.products,
       sales: records.sales ?? [],
       makitoInvoices: records.makitoInvoices ?? [],
@@ -456,6 +574,13 @@ function start() {
       if (data.amount > outstanding) throw new Error('O pagamento ultrapassa o saldo da encomenda.')
       sale.payments.push({ amount: data.amount, method: data.method, date: data.date })
     } else if (path === '/sales' || path === '/convert') {
+      const pending = records.hubPending?.find(item => item.reference === data.reference)
+      if (pending) {
+        if (path !== '/sales' || data.kind !== 'order' || hubEditing !== data.reference)
+          throw new Error('Abre a ficha correspondente no Printastic Hub da lista de encomendas.')
+        data.hub = pending
+        records.hubPending = records.hubPending.filter(item => item !== pending)
+      }
       saveSale(records, path, data)
     } else if (path === '/delete-quote') {
       const index = records.sales?.findIndex(sale => sale.reference === data.reference &&
@@ -746,6 +871,7 @@ function start() {
       row.querySelector('[data-price-label]').textContent = byMeter ? 'Preço por metro (€)' : 'Preço unitário (€)'
       row.querySelector('[name=quantity]').value = byMeter ? '100' : '1'
       price.value = item?.sell === '' || item?.sell == null ? '' : String(item.sell)
+      if (hubEditing) row.querySelector('[name=quantity]').value = ''
       showPhoto()
       salesTotal()
     }
@@ -770,6 +896,7 @@ function start() {
 
   function resetSale(next) {
     const quote = next === 'quotes'
+    hubEditing = undefined
     editingSale = undefined
     salesForm.reset()
     suggestSaleClients()
@@ -999,6 +1126,7 @@ function start() {
       ...savedSales.map(sale => sale.customer).filter(name => !inactive.has(clientKey(name)))])
     saleClientNames = [...clients].sort((a, b) => a.localeCompare(b, 'pt-PT'))
     suggestSaleClients()
+    element('hub-panel').hidden = quote
     element('order-tools').hidden = quote
     const count = element('order-count')
     count.hidden = quote
@@ -1073,6 +1201,12 @@ function start() {
         actions = node('div', '')
         actions.className = 'order-panel'
         disclosure.append(summary, actions)
+        if (sale.hub) {
+          const info = node('p', [sale.hub.address, sale.hub.canva, sale.hub.uploads].filter(Boolean).join('\n'))
+          info.style.whiteSpace = 'pre-wrap'
+          info.style.overflowWrap = 'anywhere'
+          disclosure.append(info)
+        }
         card.append(disclosure)
       }
       const details = node(quote ? 'details' : 'div', '')
@@ -1849,7 +1983,8 @@ function start() {
   }
 
   async function refresh() {
-    const { products, orders, sales, clients, orderHistory, makitoInvoices: invoices, productionLines: lines } = await api()
+    const { hubPending, products, orders, sales, clients, orderHistory, makitoInvoices: invoices, productionLines: lines } = await api()
+    renderHub(hubPending)
     productionLines = lines
     productsForProfit = products
     catalogue = products.filter(product => !product.archived)
