@@ -1,0 +1,96 @@
+{
+  "Etsy": {
+    "checked": "2026-12-18",
+    "ok": true,
+    "updated": "2026-12-18",
+    "signals": [
+      {
+        "topic": "friends",
+        "metric": "etsy",
+        "growth": 1400,
+        "report": "2026-10-14",
+        "url": "https://community.etsy.com/forum/etsy-success-300/topic/etsy-insights-etsy-trend-edit-fallwinter-26-190171/",
+        "source": "Etsy"
+      },
+      {
+        "topic": "craft",
+        "metric": "etsy",
+        "growth": 8500,
+        "report": "2026-10-14",
+        "url": "https://community.etsy.com/forum/etsy-success-300/topic/etsy-insights-etsy-trend-edit-fallwinter-26-190171/",
+        "source": "Etsy"
+      },
+      {
+        "topic": "jewel",
+        "metric": "etsy",
+        "growth": 75,
+        "report": "2026-10-14",
+        "url": "https://community.etsy.com/forum/etsy-success-300/topic/etsy-insights-etsy-trend-edit-fallwinter-26-190171/",
+        "source": "Etsy"
+      },
+      {
+        "topic": "table",
+        "metric": "etsy",
+        "growth": 68,
+        "report": "2026-10-14",
+        "url": "https://community.etsy.com/forum/etsy-success-300/topic/etsy-insights-etsy-trend-edit-fallwinter-26-190171/",
+        "source": "Etsy"
+      },
+      {
+        "topic": "pets",
+        "metric": "etsy",
+        "growth": 30,
+        "report": "2026-08-11",
+        "url": "https://community.etsy.com/forum/etsy-success-300/topic/etsy-insights-pet-shopping-trends-186666/",
+        "source": "Etsy"
+      }
+    ]
+  },
+  "Pinterest": {
+    "checked": "2026-12-18",
+    "ok": true,
+    "updated": "2026-12-18",
+    "signals": [
+      {
+        "topic": "bird",
+        "metric": "outbound clicks",
+        "growth": 75,
+        "report": "Pinterest Predicts 2027",
+        "url": "https://newsroom.pinterest.com/en-gb/news/pinterest-predicts-2027/",
+        "source": "Pinterest"
+      },
+      {
+        "topic": "paper",
+        "metric": "saves",
+        "growth": 250,
+        "report": "Pinterest Predicts 2027",
+        "url": "https://newsroom.pinterest.com/en-gb/news/pinterest-predicts-2027/",
+        "source": "Pinterest"
+      },
+      {
+        "topic": "game",
+        "metric": "saves",
+        "growth": 170,
+        "report": "Pinterest Predicts 2027",
+        "url": "https://newsroom.pinterest.com/en-gb/news/pinterest-predicts-2027/",
+        "source": "Pinterest"
+      },
+      {
+        "topic": "paint",
+        "metric": "outbound clicks",
+        "growth": 150,
+        "report": "Pinterest Predicts 2027",
+        "url": "https://newsroom.pinterest.com/en-gb/news/pinterest-predicts-2027/",
+        "source": "Pinterest"
+      },
+      {
+        "topic": "tabletop",
+        "metric": "outbound clicks",
+        "growth": 35,
+        "report": "Pinterest Predicts 2027",
+        "url": "https://newsroom.pinterest.com/en-gb/news/pinterest-predicts-2027/",
+        "source": "Pinterest"
+      }
+    ]
+  }
+}

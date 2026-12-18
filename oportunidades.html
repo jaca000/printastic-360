@@ -21,13 +21,13 @@ if (window.parent === window) {
 </script>
 </head><body><main>
 
-<header><h1>Oportunidades de venda</h1><p><span id="calendar"></span></p><p id="automatic" role="status">A procurar a última edição automática…</p></header>
+<header><h1>Oportunidades de venda</h1><p><span id="calendar"></span></p><p id="automatic" role="status">A procurar a última edição automática…</p><p id="signal-info" role="status"></p><button id="open-signals">Ver tendências do Etsy e Pinterest</button></header>
 <div class="tools" id="opportunity-tools" hidden>
-  <label>Mostrar<select id="mode"><option value="">Descobertas do dia</option><option value="make">O que posso fabricar hoje?</option><option value="all">Todos os resultados da edição</option><option value="stock">Catálogo próprio</option><option value="fav">Favoritos de todas as edições</option><option value="hidden">Ocultados</option></select></label><label>Edição<select id="edition"></select></label>
+  <label>Mostrar<select id="mode"><option value="">Descobertas do dia</option><option value="trends">Tendências · Etsy e Pinterest</option><option value="make">O que posso fabricar hoje?</option><option value="all">Todos os resultados da edição</option><option value="stock">Catálogo próprio</option><option value="fav">Favoritos de todas as edições</option><option value="hidden">Ocultados</option></select></label><label>Edição<select id="edition"></select></label>
   <label>Fornecedor<select id="supplier"></select></label>
   <label>Pesquisar<input id="opportunity-search" type="search" placeholder="Produto ou ideia"></label>
 </div>
 <small>Preferências guardadas neste navegador. Podes recuperar artigos e categorias em Ocultados.</small><p>Prioridade comercial de 0 a 100 · a partir de 45 pontos. A pontuação reflete os dados disponíveis e não prevê vendas.</p><p id="status" role="status"></p>
 <div class="cards" id="results"></div>
 </main>
-<script type="module" src="./oportunidades.mjs?v=commercial2"></script></body></html>
+<script type="module" src="./oportunidades.mjs?v=signals1"></script></body></html>

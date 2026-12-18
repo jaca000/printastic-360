@@ -112,8 +112,8 @@ function pricing(card,item,estimate){
   calculate()
 }
 get('mode').onchange=()=>{
-  get('edition').disabled=['fav','hidden','stock','make'].includes(get('mode').value)
-  get('supplier').parentElement.hidden=get('mode').value==='make'
+  get('edition').disabled=['fav','hidden','stock','make','trends'].includes(get('mode').value)
+  get('supplier').parentElement.hidden=['make','trends'].includes(get('mode').value)
   get('opportunity-search').value=''
   redraw()
 }
@@ -144,23 +144,76 @@ function commercial(item,type,buyers,liked){
     [occasion(type)?15:0,'campanha próxima'],
     [price?15:0,'preço indicado'],
     [liked||Object.values(prefs.likes).includes(type)?10:0,'preferências'],
-    [verifiedUrl(item.image)?5:0,'imagem disponível']
+    [matchTrend(item.name)?5:0,'tema presente num relatório consultado hoje']
   ].filter(([n])=>n)
   return {offer,score:evidence.reduce((s,[n])=>s+n,0),why:evidence.map(([n,t])=>t+' +'+n).join(' · ')}
 }
 function pack(item){return /(?:\bx\s*\d{2,}|\d+\s*(?:uds|unidades|pcs|peças)|pack|lote)/i.test(item.name)}
+const themes={
+  friends:['Presentes personalizados entre amigos',/porta.chav|llavero|pulseira/,'Porta-chaves a pares','Grava duas metades de uma ilustração em MDF. Mostra o par montado e vende o conjunto com dois nomes.','Laser CO₂ · grupos de amigos'],
+  pets:['Pesquisas de recordações de animais',/placa.*animal|retrato.*animal|memorial/,'Retrato de estimação em ardósia','Propõe a clínicas veterinárias uma amostra com silhueta e nome. Aceita pedidos por fotografia, sem criar stock de peças acabadas.','Sublimação · clínicas e famílias'],
+  craft:['Atividades de expressão manual',/kit.*(pint|mdf)|figura.*mdf/,'Kit de pintura com nome','Corta figuras de MDF para uma oficina de férias. Envia às associações uma proposta por participante, com tintas orçamentadas à parte.','Laser · associações e escolas'],
+  table:['Renda na decoração de mesa',/marcador de mesa|argola.*guardanapo/,'Argolas de guardanapo com recorte rendilhado','Mostra a uma quinta de eventos uma amostra com as iniciais dos noivos. Confirma a resistência do recorte antes da série.','Laser CO₂ · casamentos'],
+  jewel:['Bijuteria vintage',/broche|alfinete de peito/,'Broche com monograma','Apresenta três estilos de iniciais a uma loja de acessórios. Valida primeiro a gravação no metal escolhido.','xTool F2 · lojas de moda'],
+  bird:['Bijuteria com motivos de aves',/pendente|colgante/,'Pendente com a ave da região','Propõe a lojas de turismo rural uma pequena série de silhuetas originais inspiradas na fauna do Alentejo.','xTool F2 · turismo rural'],
+  game:['Noites de puzzles',/puzzle/,'Puzzle com fotografia de família','Faz uma prova digital a partir de uma fotografia. Propõe a fotógrafos uma opção extra para as sessões de família.','Sublimação · fotógrafos'],
+  paper:['Encontros de escrita criativa',/caderno|cuaderno|agenda/,'Caderno para workshops','Apresenta ao organizador uma capa com a marca do evento e o nome de cada participante. Pede a lista de inscrições antes de produzir.','DTF UV em capa lisa · formadores'],
+  paint:['Kits de festas de pintura',/avental|delantal/,'Aventais para festas de pintura','Mostra a espaços de festas um avental com nome e uma ilustração original. Propõe um conjunto por aniversário.','DTF têxtil · festas infantis'],
+  tabletop:['Acessórios para jogos de mesa',/tabuleiro|jogo de mesa/,'Organizadores para noites de jogos','Corta tabuleiros com divisórias em MDF. Testa uma unidade com as peças do cliente antes de propor o lote a um clube de jogos.','Laser · clubes e cafés']
+}
+let signals=[]
+const matchTrend=name=>signals.find(s=>!s.cached && themes[s.topic][1].test(queryKey(name)))
+function sourceLink(card,s){
+  const metric={saves:'guardados',searches:'pesquisas','outbound clicks':'cliques externos',etsy:'variação indicada pelo Etsy'}[s.metric]
+  node('p',themes[s.topic][0]+' · +'+s.growth.toLocaleString('pt-PT')+'% · '+metric,card)
+  const a=node('a',s.source+' · '+s.report+(s.cached?' · última leitura válida':'')+' ↗',card)
+  a.href=s.url
+  a.target='_blank'
+  a.rel='noopener noreferrer'
+}
 function trend(card,name){
-  const n=queryKey(name)
-  const pin=/broche|alfinete de peito/.test(n)
-  const pets=/chapa.*(animal|cao|gato|mascota)|medalha.*(cao|gato)/.test(n)
-  if(!pin && !pets && !/pulseira|pulsera|porta.chav|llavero/.test(n)) return
-  if(today>Date.UTC(2027,1,28)) return
-  const label=pin?'Pinterest Predicts 2026 · acessórios de lapela':'Etsy · outono/inverno 2026 · '+(pets?'presentes para animais':'presentes personalizados para amigos')
-  const link=node('a',label,card)
-  link.href=pin?'https://business.pinterest.com/pdf/pinterest-predicts/2026-trend-report/?preview=true':'https://www.etsy.com/seller-handbook/article/seller-trend-report-fall-and-winter-2026/1521255894814'
-  link.target='_blank'
-  link.rel='noopener noreferrer'
-  node('p','Inspiração internacional. Valida o interesse local com uma pré-encomenda.',card)
+  const signal=matchTrend(name)
+  if(signal) sourceLink(card,signal)
+}
+function trendView(query){
+  const cards=[]
+  for(const s of signals){
+    const [theme,pattern,title,pitch,tool]=themes[s.topic]
+    if(!queryKey([theme,title,pitch,tool,s.source].join(' ')).includes(query)) continue
+    const card=document.createElement('article')
+    node('small',tool,card)
+    node('h2',title,card)
+    node('p',pitch,card)
+    const base=stock.find(p=>p.free>0 && pattern.test(queryKey(p.name)))
+    if(base) node('strong','Base a confirmar · '+base.name+' · '+base.free+' livres',card)
+    sourceLink(card,s)
+    cards.push(card)
+  }
+  get('results').replaceChildren(...cards)
+  status.textContent=cards.length?'Inspiração internacional · os valores pertencem aos relatórios originais. Não medem vendas em Portugal nem a variação diária.':'Sem tendências verificadas para esta pesquisa.'
+}
+async function loadSignals(){
+  const info=get('signal-info')
+  try{
+    const response=await fetch('https://raw.githubusercontent.com/jaca000/printastic-360/main/tendencias.json',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+    if(!response.ok) throw Error()
+    const data=await response.json()
+    const topics=new Set(),messages=[]
+    for(const [source,host] of [['Etsy','community.etsy.com'],['Pinterest','newsroom.pinterest.com']]){
+      const d=data[source]
+      const age=(today-Date.parse(d?.updated))/86400000
+      const cached=!d?.ok || age>0
+      messages.push(source+' · '+(age>=0&&age<=7?(cached?'última leitura válida ':'consultado ')+d.updated:'indisponível'))
+      if(!(age>=0&&age<=7)) continue
+      for(const s of d.signals){
+        if(!Object.hasOwn(themes,s.topic)||topics.has(s.topic)||!Number.isInteger(s.growth)||!verifiedUrl(s.url)||new URL(s.url).hostname!==host) continue
+        topics.add(s.topic)
+        signals.push({...s,source,cached})
+      }
+    }
+    info.textContent=messages.join('  /  ')
+    get('opportunity-tools').hidden=false
+  }catch{info.textContent='Tendências temporariamente indisponíveis.'}
 }
 function workshop(query){
   const projects=[
@@ -205,6 +258,7 @@ function show(date) {
   const mode=get('mode').value
   const supplier=get('supplier').value
   const query=queryKey(get('opportunity-search').value.trim())
+  if(mode==='trends') return trendView(query)
   if(mode==='make') return workshop(query)
   const clients=new Map()
   for(const sale of historyRows){
@@ -224,7 +278,7 @@ function show(date) {
     if(supplier && supplier!==item.supplier || !queryKey([item.name,type,idea,audience,item.supplier].join(' ')).includes(query)) continue
     const buyers=[...(clients.get(type)||[])].sort((a,b)=>b[1]-a[1])
     const {score,offer,why}=commercial(item,type,buyers,liked)
-    if(!mode && (!offer || score<45 || item.recent || (!buyers.length && !occasion(type) && !liked && !Object.values(prefs.likes).includes(type) && !/trofe|pulseira|broche|medalh|chapa|placa|acrilic|mdf/.test(queryKey(item.name))))) continue
+    if(!mode && (!offer || score<45 || item.recent || (!buyers.length && !matchTrend(item.name) && !occasion(type) && !liked && !Object.values(prefs.likes).includes(type) && !/trofe|pulseira|broche|medalh|chapa|placa|acrilic|mdf/.test(queryKey(item.name))))) continue
     entries.push({item,id,type,estimate,audience,idea,buyers,liked,blocked,hidden,score,offer,why})
   }
   entries.sort((a,b)=>b.score-a.score)
@@ -332,6 +386,11 @@ function saveEdition(text) {
 get('edition').onchange = event => selectEdition(event.target.value)
 get('supplier').onchange = () => show(get('edition').value)
 get('opportunity-search').oninput = () => show(get('edition').value)
+get('open-signals').onclick=()=>{
+  get('opportunity-tools').hidden=false
+  get('mode').value='trends'
+  get('mode').onchange()
+}
 const latest = Object.keys(editions).sort().at(-1)
 if (latest) refresh(latest)
 
@@ -354,4 +413,4 @@ async function loadDaily() {
     indicator.textContent = 'Edição automática indisponível neste momento.'
   }
 }
-loadDaily()
+Promise.all([loadDaily(),loadSignals()]).then(()=>show(get("edition").value))
