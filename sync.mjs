@@ -263,7 +263,7 @@ function start() {
   const frame = element('app-view')
   const tabs = [...menu.querySelectorAll('[data-view]')]
   const screens = {
-    opportunities: { url: './oportunidades.html?panel=1&v=focus1', title: 'Oportunidades' },
+    opportunities: { url: './oportunidades.html?panel=1&v=commercial2', title: 'Oportunidades' },
     studio: { url: './mockup.html?panel=1', title: 'Estúdio de mockups' }
   }
   let view
@@ -281,9 +281,9 @@ function start() {
       .map(s => [s.reference, s]))
     frame.contentWindow?.postMessage({type:'printastic-insights',
       history:[...sales.values()].map(s => ({customer:s.customer, names:(s.lines || []).map(l => l.name)})),
-      stock:catalogue.filter(p => /makito|stricker|garrampa/i.test(p.supplier) && p.unit !== 'meter')
-        .map(({name,supplier,url,cost,personalization,packing,shipping,photo,photoUrl,sku}) =>
-          ({name,supplier,url,cost,personalization,packing,shipping,photo,photoUrl,sku}))
+      stock:catalogue
+        .map(({name,supplier,url,cost,personalization,packing,shipping,photo,photoUrl,sku,stock,unit}) =>
+          ({name,supplier,url,cost,personalization,packing,shipping,photo,photoUrl,sku,unit,free:Math.max(0,roundQuantity(Number(stock)-productionLines.filter(l=>!l.completed && l.sku===sku).reduce((sum,l)=>sum+Number(l.quantity),0)))}))
     }, location.origin)
   }
   frame.addEventListener('load', updateOpportunities)

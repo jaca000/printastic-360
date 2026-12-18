@@ -3,7 +3,7 @@ import json
 import re
 import time
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
@@ -28,7 +28,7 @@ BRILDOR_FICHAS = (
     "https://www.brildor.com/pt/puzzle-cartao-sublimaveis",
     "https://www.brildor.com/pt/placas-bambu",
 )
-RULES = [['Troféus', 'trofe|trofeo|medalh|medall|galard', 1.5, 'Clubes e associações', 'Grava o emblema, o escalão e a data do torneio'], ['Agendas', 'agend|cadern|cuaderno|bloco de notas', 1.2, 'Empresas e professores', 'Cria uma capa com iniciais e um grafismo da profissão'], ['Porta-chaves', 'porta.chav|llavero|chaveiro', 0.45, 'Escolas, clubes e eventos', 'Combina o nome com uma pequena ilustração da turma ou equipa'], ['Natal', 'bola.*natal|adorno.*navidad|enfeite.*natal', 0.7, 'Famílias', 'Cria um enfeite com nome e ano para a árvore'], ['Fotografia', 'fotopain|fotopanel|ardosia|pizarra|moldura|azulejo|luminaria|almofada|cojin', 2.0, 'Famílias e casais', 'Combina uma fotografia com uma dedicatória e a data especial'], ['Jogos', 'puzzle|quebra.cabe|domino', 1.5, 'Famílias e escolas', 'Transforma uma fotografia da turma num puzzle de final de ano'], ['Canecas', 'caneca|taza|chavena', 1.0, 'Famílias e professores', 'Ilustra uma profissão com o nome e uma frase divertida'], ['Garrafas e copos', 'garrafa|botella|copo|vaso termico', 1.2, 'Clubes e empresas', 'Aplica o emblema da equipa e um nome diferente em cada peça'], ['Têxtil', 'camiset|t.shirt|avental|delantal|sweat|gorro|bone(s)?\\b', 2.0, 'Equipas e comércio local', 'Prepara um conjunto com logótipo à frente e nome nas costas'], ['Mochilas e sacos', 'mochila|saco de algod|tote', 1.5, 'Escolas e associações', 'Aplica o símbolo do grupo e as iniciais de cada participante'], ['Escolar', 'estojo|lancheira|marmita|graduad', 1.0, 'Escolas e finalistas', 'Combina o nome com a mascote da turma'], ['Cerimónias', 'batizad|comunh|casamento|marcador de mesa', 0.8, 'Famílias e organizadores de eventos', 'Cria uma lembrança com monograma e data da cerimónia'], ['Madeira e acrílico', 'madeira|madera|bambu|cortica|corcho|\\bmdf\\b|acrilic|tabua|placa', 1.5, 'Empresas e eventos', 'Prepara uma gravação com monograma e data comemorativa']]
+RULES = [['Animais','chapa.*(animal|cao|gato|mascota)|medalha.*(cao|gato)',0,'Clínicas veterinárias','Grava um contacto'],['Acessórios','broche|alfinete de peito',0,'Lojas de moda','Grava um monograma'],['Bijuteria','pulseira|pulsera|pendente|colgante',0,'Casais e grupos','Grava uma data especial'],['Troféus', 'trofe|trofeo|medalh|medall|galard', 1.5, 'Clubes e associações', 'Grava o emblema, o escalão e a data do torneio'], ['Agendas', 'agend|cadern|cuaderno|bloco de notas', 1.2, 'Empresas e professores', 'Cria uma capa com iniciais e um grafismo da profissão'], ['Porta-chaves', 'porta.chav|llavero|chaveiro', 0.45, 'Escolas, clubes e eventos', 'Combina o nome com uma pequena ilustração da turma ou equipa'], ['Natal', 'bola.*natal|adorno.*navidad|enfeite.*natal', 0.7, 'Famílias', 'Cria um enfeite com nome e ano para a árvore'], ['Fotografia', 'fotopain|fotopanel|ardosia|pizarra|moldura|azulejo|luminaria|almofada|cojin', 2.0, 'Famílias e casais', 'Combina uma fotografia com uma dedicatória e a data especial'], ['Jogos', 'puzzle|quebra.cabe|domino', 1.5, 'Famílias e escolas', 'Transforma uma fotografia da turma num puzzle de final de ano'], ['Canecas', 'caneca|taza|chavena', 1.0, 'Famílias e professores', 'Ilustra uma profissão com o nome e uma frase divertida'], ['Garrafas e copos', 'garrafa|botella|copo|vaso termico', 1.2, 'Clubes e empresas', 'Aplica o emblema da equipa e um nome diferente em cada peça'], ['Têxtil', 'camiset|t.shirt|avental|delantal|sweat|gorro|bone(s)?\\b', 2.0, 'Equipas e comércio local', 'Prepara um conjunto com logótipo à frente e nome nas costas'], ['Mochilas e sacos', 'mochila|saco de algod|tote', 1.5, 'Escolas e associações', 'Aplica o símbolo do grupo e as iniciais de cada participante'], ['Escolar', 'estojo|lancheira|marmita|graduad', 1.0, 'Escolas e finalistas', 'Combina o nome com a mascote da turma'], ['Cerimónias', 'batizad|comunh|casamento|marcador de mesa', 0.8, 'Famílias e organizadores de eventos', 'Cria uma lembrança com monograma e data da cerimónia'], ['Madeira e acrílico', 'madeira|madera|bambu|cortica|corcho|\\bmdf\\b|acrilic|tabua|placa', 1.5, 'Empresas e eventos', 'Prepara uma gravação com monograma e data comemorativa']]
 DENY = re.compile('telemov|telefone|movil|celular|smartphone|iphone|airpod|ipad|tablet|auricular|fones?\\b|headphone|earbud|altifalante|altavoz|coluna de som|bluetooth|carregador|cargador|power.?bank|wireless|sem fios|usb|smartwatch|eletron|electron|samsung|xiaomi|capas?\\b|fundas?\\b|carcasa|impressora|impresora|prensa|tinta|maquina|papel |pelicula|bobina|resistencia|recambio|repuesto')
 PRODUCTS = [(pattern, idea, audience, "Natal" if label=="Natal" else "") for label, pattern, cost, audience, idea in RULES]
 EXCLUDE = re.compile(r"impresora|impressora|plancha|prensa|recambio|resist[eê]ncia|consum[ií]ve|bobina|papel|tinta|pel[ií]cula|plotter|maquina|m[aá]quina|software|grabadora|cortadora|laserpecker|xTool|engraver|cutter|fecho da|fita term|acess[oó]ri[oa] para prens|repuesto|cabe[cç]al de impress", re.I)
@@ -76,7 +76,7 @@ def records(supplier, country, source, selector, season):
     time.sleep(1)
     response = HTTP.get(source, timeout=25)
     response.raise_for_status()
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = BeautifulSoup(response.content, "html.parser")
     anchors = soup.select(selector)
     if not anchors:
         raise ValueError("página sem fichas de produto legíveis")
@@ -100,7 +100,7 @@ def records(supplier, country, source, selector, season):
         name = unicodedata.normalize("NFC", name).strip()
         family = product_family(name)
         match = PRODUCTS[family] if family < len(PRODUCTS) else None
-        if href in seen or len(name) < 4 or len(name) > 170 or not match or EXCLUDE.search(name):
+        if re.search(r"palhinha|talheres|abridor|descapsulador|toalha.*estojo|\bnfc\b|cabo usb", name, re.I) or href in seen or len(name) < 4 or len(name) > 170 or not match or EXCLUDE.search(name):
             continue
         if match[3] == "Natal" and "Natal" not in season:
             continue
@@ -124,7 +124,7 @@ def brildor_product(url, season):
     response.raise_for_status()
     if urlsplit(response.url).path.rstrip("/") != urlsplit(url).path.rstrip("/"):
         raise ValueError("a ficha redireciona para outra página")
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = BeautifulSoup(response.content, "html.parser")
     title = soup.select_one("main h1, h1.page-title, h1")
     name = title.get_text(" ", strip=True) if title else ""
     if not name or EXCLUDE.search(name) or product_family(name) == len(PRODUCTS):
@@ -153,6 +153,12 @@ def select_edition(candidates, previous, today, limit=16):
     last_shown = dict(previous.get("lastShown", {}))
     for item in previous.get("items", []):
         last_shown.setdefault(item["url"], previous.get("date", ""))
+    cutoff = (datetime.fromisoformat(today) - timedelta(days=30)).date().isoformat()
+    recent = dict(previous.get("recentNames", {}))
+    for old in previous.get("items", []):
+        recent[identity(old)[1]] = previous.get("date", "")
+    def fresh(item):
+        return not any(cutoff < d < today for d in (last_shown.get(item["url"], ""), recent.get(identity(item)[1], "")))
     selected = []
     names = set()
     counts = {}
@@ -160,7 +166,7 @@ def select_edition(candidates, previous, today, limit=16):
 
     def add(item):
         selected.append(item)
-        names.add(identity(item))
+        names.add(identity(item)[1])
         supplier = item["supplier"]
         family = product_family(item["name"])
         counts[supplier] = counts.get(supplier, 0) + 1
@@ -169,13 +175,13 @@ def select_edition(candidates, previous, today, limit=16):
     if previous.get("date") == today:
         for item in previous.get("items", []):
             current = available.get(item["url"])
-            if current and identity(current) not in names and len(selected) < limit:
+            if current and fresh(current) and not families.get(product_family(current["name"])) and identity(current)[1] not in names and len(selected) < limit:
                 add(current)
 
     current_urls = {entry["url"] for entry in selected}
-    remaining = [item for item in candidates if item["url"] not in current_urls]
+    remaining = [item for item in candidates if item["url"] not in current_urls and fresh(item)]
     while len(selected) < limit:
-        eligible = [item for item in remaining if identity(item) not in names and families.get(product_family(item["name"]), 0) < 2]
+        eligible = [item for item in remaining if identity(item)[1] not in names and families.get(product_family(item["name"]), 0) < 1]
         if not eligible:
             break
         item = min(eligible, key=lambda entry: (
@@ -188,6 +194,8 @@ def select_edition(candidates, previous, today, limit=16):
         ))
         add(item)
     last_shown.update((item["url"], today) for item in selected)
+    recent.update((identity(item)[1], today) for item in selected)
+    previous["recentNames"] = {k:v for k,v in recent.items() if v > cutoff}
     return selected, last_shown
 
 
@@ -226,13 +234,13 @@ def main():
     stats = list(summaries.values())
     for source in stats:
         source["found"] = sum(item["supplier"] == source["supplier"] for item in candidates)
-    if not candidates and previous.get("items"):
+    if not candidates:
         print("Nenhum produto confirmado hoje. A última edição continua disponível.", flush=True)
-        return
+        raise RuntimeError("Sem candidatos verificáveis")
     selected, last_shown = select_edition(candidates, previous, today)
     for item in candidates:
         seen.setdefault(item["url"], today)
-    today_edition = {"date": today, "items": selected, "sources": stats, "seen": seen, "lastShown": last_shown}
+    today_edition = {"date": today, "recentNames": previous["recentNames"], "checkedEmpty": not selected, "items": selected, "sources": stats, "seen": seen, "lastShown": last_shown}
     target.write_text(json.dumps(today_edition, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"date": today, "selected": len(selected), "sources": stats}))
 
