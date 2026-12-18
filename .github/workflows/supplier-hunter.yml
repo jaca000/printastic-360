@@ -2,8 +2,10 @@ name: Pesquisa diária de fornecedores
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 7 * * *'
-    - cron: '0 8 * * *'
+    - cron: '13 7,8,9,11,14,18,21 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/supplier-hunter.yml']
 permissions:
   contents: write
 concurrency:
@@ -11,25 +13,26 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
+    env:
+      TZ: Europe/Lisbon
     steps:
-      - name: Verificar hora de Lisboa
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verificar edição de hoje
         id: timing
-        env:
-          CRON: ${{ github.event.schedule }}
         run: |
-          offset=$(TZ=Europe/Lisbon date +%z)
-          if [ -z "$CRON" ] || { [ "$offset" = +0100 ] && [ "$CRON" = '0 7 * * *' ]; } || { [ "$offset" = +0000 ] && [ "$CRON" = '0 8 * * *' ]; }; then
+          if ! jq -e --arg day "$(date +%F)" '.date == $day and (.items | type == "array" and length > 0 and length <= 16)' oportunidades-diarias.json >/dev/null; then
             echo 'due=true' >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
-        if: steps.timing.outputs.due == 'true'
       - name: Consultar os catálogos públicos
         if: steps.timing.outputs.due == 'true'
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install 'requests>=2.32,<3' 'beautifulsoup4>=4.12,<5'
           .venv/bin/python supplier-hunter.py
+          jq -e --arg day "$(date +%F)" '.date == $day and (.items | type == "array" and length > 0 and length <= 16)' oportunidades-diarias.json
       - name: Publicar edição
         if: steps.timing.outputs.due == 'true'
         run: |
@@ -40,3 +43,5 @@ jobs:
           git commit -m 'Atualizar oportunidades diárias'
           git pull --rebase origin main
           git push origin HEAD:main
+          git fetch origin main
+          git show FETCH_HEAD:oportunidades-diarias.json | cmp - oportunidades-diarias.json
