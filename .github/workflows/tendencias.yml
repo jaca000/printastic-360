@@ -1,0 +1,39 @@
+name: Tendências Etsy e Pinterest
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tendencias.yml','tendencias.py']
+  schedule:
+    - cron: '37 6,9,13,18 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: printastic-tendencias
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Lisbon
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Consultar apenas fontes em falta
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && jq -e --arg d "$(date +%F)" '[.Etsy,.Pinterest] | all(.ok and .updated==$d)' tendencias.json >/dev/null; then exit 0; fi
+          python -m venv .venv
+          .venv/bin/python -m pip install 'requests>=2.32,<3' 'beautifulsoup4>=4.12,<5'
+          .venv/bin/python tendencias.py
+      - name: Publicar resultados e verificar fontes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- tendencias.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Atualizar tendências verificadas do Etsy e Pinterest'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          jq -e --arg d "$(date +%F)" '[.Etsy,.Pinterest] | all(.checked==$d and .updated==$d and .ok and (.signals|length)>0)' tendencias.json
