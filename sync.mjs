@@ -263,7 +263,7 @@ function start() {
   const frame = element('app-view')
   const tabs = [...menu.querySelectorAll('[data-view]')]
   const screens = {
-    opportunities: { url: './oportunidades.html?panel=1&v=commercial2', title: 'Oportunidades' },
+    opportunities: { url: './oportunidades.html?panel=1&v=signals1', title: 'Oportunidades' },
     studio: { url: './mockup.html?panel=1', title: 'Estúdio de mockups' }
   }
   let view
