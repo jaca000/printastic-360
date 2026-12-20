@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "recentNames": {
     "caneca cerã mica subl 200 ml mini sublim personalizã vel": "2026-12-18",
     "copo de parede dupla 250 ml falun personalizã vel": "2026-12-18",
@@ -18,33 +18,35 @@
     "gorro cozinheiro chef personalizã vel": "2026-12-18",
     "toalha de desporto em estojo drye personalizã vel": "2026-12-18",
     "cortador de pizza de bambú zaza personalizável": "2026-12-19",
-    "set chávena 80 ml espresso personalizável": "2026-12-19"
+    "set chávena 80 ml espresso personalizável": "2026-12-19",
+    "caneca cerâmica vintage 240ml tweenies sublim personalizável": "2026-12-20",
+    "mansan cuchillo plegable de bambú": "2026-12-20"
   },
   "checkedEmpty": false,
   "items": [
     {
-      "name": "Cortador de pizza de bambú Zaza personalizável",
+      "name": "Caneca cerâmica vintage 240ml Tweenies Sublim personalizável",
       "supplier": "Garrampa",
       "country": "PT",
-      "url": "https://garrampa.pt/p/zaza-cortador-de-pizza-de-bambu",
+      "url": "https://garrampa.pt/p/tweenies-sublim",
       "season": "Natal e presentes de equipa",
-      "idea": "Prepara uma gravação com monograma e data comemorativa",
-      "audience": "Empresas e eventos",
-      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6592/mo6592-03-print.jpg",
-      "buyPrice": "1,50 € no catálogo",
+      "idea": "Ilustra uma profissão com o nome e uma frase divertida",
+      "audience": "Famílias e professores",
+      "image": "https://cdn.garrampa.pt/products/15/sku/159451-03/MO9451_03.jpg",
+      "buyPrice": "2,33 € no catálogo",
       "sellPrice": "A calcular após portes e personalização",
       "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
     },
     {
-      "name": "Set chávena 80 ml Espresso personalizável",
+      "name": "MANSAN Cuchillo plegable de bambú",
       "supplier": "Garrampa",
       "country": "PT",
-      "url": "https://garrampa.pt/p/espresso",
+      "url": "https://garrampa.pt/p/mansan-cuchillo-plegable-de-bambu",
       "season": "Natal e presentes de equipa",
-      "idea": "Ilustra uma profissão com o nome e uma frase divertida",
-      "audience": "Famílias e professores",
-      "image": "https://cdn.garrampa.pt/products/15/sku/159634-06/MO9634_06.jpg",
-      "buyPrice": "1,76 € no catálogo",
+      "idea": "Prepara uma gravação com monograma e data comemorativa",
+      "audience": "Empresas e eventos",
+      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6623/mo6623-40-print.jpg",
+      "buyPrice": "1,57 € no catálogo",
       "sellPrice": "A calcular após portes e personalização",
       "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
     }
@@ -56,7 +58,7 @@
       "checked": true,
       "pagesChecked": 1,
       "pagesUnavailable": 0,
-      "found": 28
+      "found": 27
     },
     {
       "supplier": "Paul Stricker",
@@ -77,10 +79,10 @@
     {
       "supplier": "Cola-me",
       "country": "PT",
-      "checked": false,
-      "pagesChecked": 0,
-      "pagesUnavailable": 1,
-      "found": 0
+      "checked": true,
+      "pagesChecked": 1,
+      "pagesUnavailable": 0,
+      "found": 20
     },
     {
       "supplier": "Sublimet",
@@ -423,6 +425,8 @@
     "https://garrampa.pt/p/monday": "2026-12-18",
     "https://garrampa.pt/p/setboo-set-de-talheres-em-bambu": "2026-12-18",
     "https://garrampa.pt/p/zaza-cortador-de-pizza-de-bambu": "2026-12-19",
-    "https://garrampa.pt/p/espresso": "2026-12-19"
+    "https://garrampa.pt/p/espresso": "2026-12-19",
+    "https://garrampa.pt/p/tweenies-sublim": "2026-12-20",
+    "https://garrampa.pt/p/mansan-cuchillo-plegable-de-bambu": "2026-12-20"
   }
 }
