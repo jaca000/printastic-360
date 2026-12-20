@@ -1,8 +1,8 @@
 {
   "Etsy": {
-    "checked": "2026-12-19",
+    "checked": "2026-12-20",
     "ok": true,
-    "updated": "2026-12-19",
+    "updated": "2026-12-20",
     "signals": [
       {
         "topic": "friends",
@@ -47,9 +47,9 @@
     ]
   },
   "Pinterest": {
-    "checked": "2026-12-19",
+    "checked": "2026-12-20",
     "ok": true,
-    "updated": "2026-12-19",
+    "updated": "2026-12-20",
     "signals": [
       {
         "topic": "bird",
