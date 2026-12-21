@@ -1,6 +1,15 @@
+export function cancelHubOrder(records, reference) {
+  const item = records.hubPending?.find(row => row.reference === reference)
+  if (!item || [...(records.sales ?? []), ...records.orders].some(row => row.reference === reference))
+    throw new Error('Esta encomenda já não está pendente. Atualiza a lista.')
+  records.hubCancelled ??= []
+  records.hubCancelled.push({ ...item, cancelledAt: new Date().toISOString() })
+  records.hubPending = records.hubPending.filter(row => row.reference !== reference)
+}
+
 export function mergeHub(records, rows, since) {
   if (!Array.isArray(rows)) throw new Error('Resposta inválida do Hub')
-  const known = new Set([...(records.sales ?? []), ...records.orders].map(item => item.reference))
+  const known = new Set([...(records.sales ?? []), ...records.orders, ...(records.hubCancelled ?? [])].map(item => item.reference))
   const completed = new Map((records.sales ?? []).filter(sale => sale.hub).map(sale => [sale.reference, sale.hub]))
   const pending = records.hubPending ??= []
   const byId = new Map(pending.map(item => [item.reference, item]))
@@ -420,6 +429,7 @@ function start() {
         if (element('sale-editor').open && !confirm('Abrir esta ficha e descartar as alterações por guardar?')) return
         resetSale('orders')
         hubEditing = item.reference
+        cancelHub.hidden = false
         const form = salesForm.elements
         form.reference.value = item.reference
         form.reference.readOnly = true
@@ -519,7 +529,9 @@ function start() {
     for (const key of ['sku', 'name', 'supplier', 'reference', 'customer', 'notes']) {
       if (typeof data[key] === 'string') data[key] = data[key].trim()
     }
-    if (path === '/makito-invoice' || path === '/makito-payment') {
+    if (path === '/cancel-hub') {
+      cancelHubOrder(records, data.reference)
+    } else if (path === '/makito-invoice' || path === '/makito-payment') {
       records.makitoInvoices ??= []
       updateMakito(records.makitoInvoices, path, data)
     } else if (path === '/commercial-followup') {
@@ -587,6 +599,8 @@ function start() {
       if (data.amount > outstanding) throw new Error('O pagamento ultrapassa o saldo da encomenda.')
       sale.payments.push({ amount: data.amount, method: data.method, date: data.date })
     } else if (path === '/sales' || path === '/convert') {
+      if (records.hubCancelled?.some(item => item.reference === data.reference))
+        throw new Error('Esta encomenda foi anulada no Produção 360.')
       const pending = records.hubPending?.find(item => item.reference === data.reference)
       if (pending) {
         if (path !== '/sales' || data.kind !== 'order' || hubEditing !== data.reference)
@@ -768,6 +782,21 @@ function start() {
 
   let editingSale
   const salesForm = element('sales-form')
+  const cancelHub = node('button', 'Anular encomenda')
+  cancelHub.type = 'button'
+  cancelHub.hidden = true
+  cancelHub.id = 'cancel-hub-order'
+  cancelHub.style.cssText = 'background:#b42336;color:white;border-color:#b42336'
+  element('cancel-order-edit').after(cancelHub)
+  cancelHub.onclick = () => {
+    const reference = hubEditing
+    if (!reference || busy || !confirm('Anular ' + reference + ' no Produção 360? O pedido sai da fila e mantém-se no Printastic Hub.')) return
+    run(async () => {
+      await api('/cancel-hub', { reference })
+      if (hubEditing === reference) resetSale('orders')
+      await refresh()
+    }, reference + ' anulada no Produção 360.')
+  }
 
   function cents(value) {
     const string = String(value).trim().replace(',', '.')
@@ -910,6 +939,7 @@ function start() {
   function resetSale(next) {
     const quote = next === 'quotes'
     hubEditing = undefined
+    cancelHub.hidden = true
     editingSale = undefined
     salesForm.reset()
     suggestSaleClients()
