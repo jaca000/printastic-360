@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "recentNames": {
     "caneca cerã mica subl 200 ml mini sublim personalizã vel": "2026-12-18",
     "copo de parede dupla 250 ml falun personalizã vel": "2026-12-18",
@@ -24,33 +24,35 @@
     "caneca colorida p sublimação sublimcoly personalizável": "2026-12-21",
     "posavasos redondo de bambú bayin personalizável": "2026-12-21",
     "caneca cônica porcelana 250 ml rome personalizável": "2026-12-22",
-    "silueta decoración madera árbol navidad": "2026-12-22"
+    "silueta decoración madera árbol navidad": "2026-12-22",
+    "caneca de ceramica de café taza personalizável": "2026-12-23",
+    "juego de 6 posavasos de bambú bayin set personalizável": "2026-12-23"
   },
   "checkedEmpty": false,
   "items": [
     {
-      "name": "Caneca cônica porcelana 250 ml Rome personalizável",
+      "name": "Caneca de ceramica de café Taza personalizável",
       "supplier": "Garrampa",
       "country": "PT",
-      "url": "https://garrampa.pt/p/rome-caneca-conica-porcelana-250-ml",
+      "url": "https://garrampa.pt/p/taza-caneca-de-ceramica-de-cafe",
       "season": "Natal e presentes de equipa",
       "idea": "Ilustra uma profissão com o nome e uma frase divertida",
       "audience": "Famílias e professores",
-      "image": "https://cdn.garrampa.pt/products/15/ref/15MO9078/15MO9078-06-print.jpg",
-      "buyPrice": "2,28 € no catálogo",
+      "image": "https://cdn.garrampa.pt/products/15/ref/15MO8831/15MO8831-06-print.jpg",
+      "buyPrice": "1,61 € no catálogo",
       "sellPrice": "A calcular após portes e personalização",
       "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
     },
     {
-      "name": "SILUETA Decoración madera árbol Navidad",
+      "name": "Juego de 6 posavasos de bambú Bayin Set personalizável",
       "supplier": "Garrampa",
       "country": "PT",
-      "url": "https://garrampa.pt/p/silueta-decoracion-madera-arbol-navidad",
+      "url": "https://garrampa.pt/p/bayin-set-juego-de-6-posavasos-de-bambu",
       "season": "Natal e presentes de equipa",
       "idea": "Prepara uma gravação com monograma e data comemorativa",
       "audience": "Empresas e eventos",
-      "image": "https://cdn.garrampa.pt/products/15/ref/15CX1510/cx1510-40-print.jpg",
-      "buyPrice": "1,74 € no catálogo",
+      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6601/mo6601-40-print.jpg",
+      "buyPrice": "2,28 € no catálogo",
       "sellPrice": "A calcular após portes e personalização",
       "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
     }
@@ -62,7 +64,7 @@
       "checked": true,
       "pagesChecked": 1,
       "pagesUnavailable": 0,
-      "found": 27
+      "found": 28
     },
     {
       "supplier": "Paul Stricker",
@@ -435,6 +437,8 @@
     "https://garrampa.pt/p/sublimcoly-caneca-colorida-p-sublimacao": "2026-12-21",
     "https://garrampa.pt/p/bayin-posavasos-redondo-de-bambu": "2026-12-21",
     "https://garrampa.pt/p/rome-caneca-conica-porcelana-250-ml": "2026-12-22",
-    "https://garrampa.pt/p/silueta-decoracion-madera-arbol-navidad": "2026-12-22"
+    "https://garrampa.pt/p/silueta-decoracion-madera-arbol-navidad": "2026-12-22",
+    "https://garrampa.pt/p/taza-caneca-de-ceramica-de-cafe": "2026-12-23",
+    "https://garrampa.pt/p/bayin-set-juego-de-6-posavasos-de-bambu": "2026-12-23"
   }
 }
