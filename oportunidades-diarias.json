@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "recentNames": {
     "caneca cerã mica subl 200 ml mini sublim personalizã vel": "2026-12-18",
     "copo de parede dupla 250 ml falun personalizã vel": "2026-12-18",
@@ -26,33 +26,35 @@
     "caneca cônica porcelana 250 ml rome personalizável": "2026-12-22",
     "silueta decoración madera árbol navidad": "2026-12-22",
     "caneca de ceramica de café taza personalizável": "2026-12-23",
-    "juego de 6 posavasos de bambú bayin set personalizável": "2026-12-23"
+    "juego de 6 posavasos de bambú bayin set personalizável": "2026-12-23",
+    "caneca de cerámica vintage tweenies personalizável": "2026-12-24",
+    "tabla de cortar de bambú bemga personalizável": "2026-12-24"
   },
   "checkedEmpty": false,
   "items": [
     {
-      "name": "Caneca de ceramica de café Taza personalizável",
+      "name": "Caneca de cerámica Vintage Tweenies personalizável",
       "supplier": "Garrampa",
       "country": "PT",
-      "url": "https://garrampa.pt/p/taza-caneca-de-ceramica-de-cafe",
+      "url": "https://garrampa.pt/p/tweenies",
       "season": "Natal e presentes de equipa",
       "idea": "Ilustra uma profissão com o nome e uma frase divertida",
       "audience": "Famílias e professores",
-      "image": "https://cdn.garrampa.pt/products/15/ref/15MO8831/15MO8831-06-print.jpg",
-      "buyPrice": "1,61 € no catálogo",
+      "image": "https://cdn.garrampa.pt/products/15/ref/15MO9243/mo9243_04.jpg",
+      "buyPrice": "1,97 € no catálogo",
       "sellPrice": "A calcular após portes e personalização",
       "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
     },
     {
-      "name": "Juego de 6 posavasos de bambú Bayin Set personalizável",
+      "name": "Tabla de cortar de bambú Bemga personalizável",
       "supplier": "Garrampa",
       "country": "PT",
-      "url": "https://garrampa.pt/p/bayin-set-juego-de-6-posavasos-de-bambu",
+      "url": "https://garrampa.pt/p/bemga-tabla-de-cortar-de-bambu",
       "season": "Natal e presentes de equipa",
       "idea": "Prepara uma gravação com monograma e data comemorativa",
       "audience": "Empresas e eventos",
-      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6601/mo6601-40-print.jpg",
-      "buyPrice": "2,28 € no catálogo",
+      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6778/mo6778-40-print.jpg",
+      "buyPrice": "1,33 € no catálogo",
       "sellPrice": "A calcular após portes e personalização",
       "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
     }
@@ -439,6 +441,8 @@
     "https://garrampa.pt/p/rome-caneca-conica-porcelana-250-ml": "2026-12-22",
     "https://garrampa.pt/p/silueta-decoracion-madera-arbol-navidad": "2026-12-22",
     "https://garrampa.pt/p/taza-caneca-de-ceramica-de-cafe": "2026-12-23",
-    "https://garrampa.pt/p/bayin-set-juego-de-6-posavasos-de-bambu": "2026-12-23"
+    "https://garrampa.pt/p/bayin-set-juego-de-6-posavasos-de-bambu": "2026-12-23",
+    "https://garrampa.pt/p/tweenies": "2026-12-24",
+    "https://garrampa.pt/p/bemga-tabla-de-cortar-de-bambu": "2026-12-24"
   }
 }
