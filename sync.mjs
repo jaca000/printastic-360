@@ -237,6 +237,79 @@ async function readPdfRows(file) {
   }
 }
 
+
+const targets27 = [150,250,350,350,450,400,350,300,450,500,650,800].map(v=>v*100)
+const labels27 = ['Vendas líquidas de IVA','Custos e despesas sem publicidade','Publicidade do mês','Impostos sobre o resultado','Variação da conta no mês (+/−)','Entradas de capital e empréstimos','Outros movimentos a excluir (+/−)','Reserva pendente no fim do mês']
+export function save27(records,{month,values,previous},today){
+  if(!Number.isInteger(month)||month<0||month>11||today<'2027-'+String(month+1).padStart(2,'0')+'-01'||
+     !Array.isArray(values)||values.length!==8||values.some((v,i)=>!Number.isSafeInteger(v)||Math.abs(v)>1e11||(v<0&&![0,4,6].includes(i))))
+    throw Error('Confirma os valores e o mês da Missão.')
+  records.mission27 ??= {}
+  if(JSON.stringify(records.mission27[month]??null)!==JSON.stringify(previous))throw Error('O mês mudou. Atualiza antes de guardar.')
+  records.mission27[month]=values
+}
+export function summary27(book){
+  let profit=0,delta=0,cash=0,target=0
+  const rows=[]
+  for(const [i,t] of targets27.entries()){
+    if(!book[i])break
+    const [sales,cost,ads,tax,change,capital,other,reserve]=book[i]
+    profit+=sales-cost-ads-tax
+    delta+=change-capital-other
+    cash=delta-reserve
+    target+=t
+    rows.push({profit,cash,target,retained:Math.min(profit,cash)})
+  }
+  return rows
+}
+export function flows27(orders,invoices,i){
+  const prefix='2027-'+String(i+1).padStart(2,'0')+'-'
+  const sum=list=>list.flatMap(x=>x.payments??[]).reduce((n,p)=>n+(p.date?.startsWith(prefix)?p.amount:0),0)
+  return [sum([...new Map(orders.filter(o=>o.kind==='order'&&o.reference).map(o=>[o.reference,o])).values()]),sum(invoices)]
+}
+export function panel27(root,book,orders,invoices,today,save){
+  const names='Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ')
+  const rows=summary27(book),r=rows.at(-1),eur=n=>n==null?'—':(n/100).toLocaleString('pt-PT',{style:'currency',currency:'EUR'})
+  const pct=r?Math.max(0,Math.min(100,r.retained/5000)):0
+  const limit=today<'2027'? -1:today>'2027-12-31'?11:Number(today.slice(5,7))-1
+  const card=(name,v)=>'<div><small>'+name+'</small><strong style="display:block;font-size:1.28rem">'+eur(v)+'</strong></div>'
+  root.innerHTML=`<style>#goal27{margin-bottom:20px;padding:20px;border:1px solid var(--line);border-radius:20px;background:white;color:#182747}
+  #goal27 .ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px}
+  #goal27 small,#goal27 p{font-size:13px;line-height:1.5;color:#52617c}#goal27 input,#goal27 select{width:100%;margin-top:5px}
+  #goal27 summary{cursor:pointer;font-weight:700;color:#0869e7;padding:12px 0}
+  #goal27 label{display:block;font-size:13px}#goal27 progress{accent-color:#007e73;width:100%;height:18px}
+  #goal27 table{width:100%;font-size:13px;text-align:right}#goal27 td,#goal27 th{padding:7px;white-space:nowrap}#goal27 td:first-child{text-align:left}</style>
+  <small>PRINTASTIC 360　 /　 JANEIRO – DEZEMBRO 2027</small>
+  <h2>Missão 5 000 €</h2>
+  <div class="ggrid">${card('Lucro líquido',r?.profit)}${card('Caixa disponível gerada',r?.cash)}${card('Lucro retido',r?.retained)}${card('Falta atingir',r?Math.max(0,500000-r.retained):null)}</div>
+  <progress max="100" value="${pct}" aria-label="Progresso"></progress>
+  <p>${r?names[rows.length-1]+' · '+(Math.floor(pct*100)/100).toLocaleString('pt-PT')+'% · Desvio à meta acumulada do mês '+eur(r.retained-r.target):limit<0?'Início a 1 de janeiro de 2027 · Saldo anterior excluído.':'Sem dados conferidos desde janeiro.'} ${limit>=rows.length?'Por conferir desde '+names[rows.length]+'.':''}</p>
+  <details><summary>Conferir mês e consultar metas</summary>
+  <p>O progresso considera o menor valor entre lucro e caixa, apenas nos meses seguidos desde janeiro. Os valores do mês em curso são provisórios. Não dependem dos filtros de encomendas.</p>
+  <div style="overflow:auto"><table><thead><tr><th>Mês</th><th>Meta</th><th>Acumulado</th><th>Retido até ao mês</th></tr></thead><tbody>${names.map((n,i)=>'<tr><td>'+n+(book[i]?' ✓':'')+'</td><td>'+eur(targets27[i])+'</td><td>'+eur(targets27.slice(0,i+1).reduce((a,b)=>a+b))+'</td><td>'+eur(rows[i]?.retained)+'</td></tr>').join('')}</tbody></table></div>
+  <label>Mês de 2027<select>${names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')}</select></label>
+  <p data-hint></p><form style="display:block"><div class="ggrid">${labels27.map((n,i)=>'<label>'+n+' (€)<input required type="text" inputmode="'+([0,4,6].includes(i)?'text':'decimal')+'" autocomplete="off"></label>').join('')}</div>
+  <p>Usa os totais do mês. Inclui materiais consumidos, embalagens, portes e outros custos uma única vez. Na variação da conta indica saldo final menos inicial, incluindo levantamentos. Exclui em “Outros” transferências internas e movimentos alheios à atividade de 2027 com o respetivo sinal. A reserva é o total ainda por liquidar, incluindo impostos e adiantamentos por cumprir. Não repitas valores já pagos.</p>
+  <button type="submit">Guardar conferência</button><p role="status"></p></form></details>`
+  const sel=root.querySelector('select'),form=root.querySelector('form'),fields=[...form.querySelectorAll('input')],msg=form.querySelector('p[role]')
+  sel.value=String(Math.max(0,Math.min(limit,rows.length,11)))
+  sel.onchange=()=>{
+    const i=+sel.value,[received,paid]=flows27(orders,invoices,i)
+    root.querySelector('[data-hint]').textContent='Registos da app para conferência · Recebimentos '+eur(received)+' · Pagamentos Makito '+eur(paid)+'. Não somados automaticamente ao lucro ou à conta.'+(i>limit?' Mês futuro.':'')
+    fields.forEach((f,j)=>{f.value=book[i]?(book[i][j]/100).toFixed(2).replace('.',','):'';f.disabled=i>limit})
+    form.querySelector('button').disabled=i>limit
+    msg.textContent=''
+  }
+  sel.onchange()
+  form.oninput=()=>{msg.textContent=Number(fields[2].value.replace(',','.'))>25?'Atenção, publicidade acima do limite mensal de 25 €. Este registo não controla a Meta.':''}
+  form.onsubmit=e=>{
+    e.preventDefault()
+    const values=fields.map(f=>/^-?\d+([.,]\d{1,2})?$/.test(f.value.trim())?Math.round(Number(f.value.trim().replace(',','.'))*100):NaN)
+    const data={month:+sel.value,values,previous:book[sel.value]??null}
+    try{save27({mission27:{...book}},data,today);save(data)}catch(err){msg.textContent=err.message}
+  }
+}
+
 if (typeof document !== 'undefined') start()
 
 function start() {
@@ -280,6 +353,9 @@ function start() {
   let productsForProfit = []
   let savedSales = []
   let makitoInvoices = []
+  const missionRoot=document.createElement('div')
+  missionRoot.id='goal27'
+  element('reports-area').prepend(missionRoot)
   let savedOrderHistory = []
   let productionLines = []
   let savedClients = []
@@ -519,7 +595,7 @@ function start() {
       hubPending: records.hubPending ?? [],
       products: records.products,
       sales: records.sales ?? [],
-      makitoInvoices: records.makitoInvoices ?? [],
+      mission27: records.mission27 ?? {}, makitoInvoices: records.makitoInvoices ?? [],
       orderHistory: records.orderHistory ?? [],
       clients: records.clients ?? [],
       productionLines: records.orders,
@@ -529,7 +605,7 @@ function start() {
     for (const key of ['sku', 'name', 'supplier', 'reference', 'customer', 'notes']) {
       if (typeof data[key] === 'string') data[key] = data[key].trim()
     }
-    if (path === '/cancel-hub') {
+    if(path==='/mission27'){ save27(records,data,today()) } else if (path === '/cancel-hub') {
       cancelHubOrder(records, data.reference)
     } else if (path === '/makito-invoice' || path === '/makito-payment') {
       records.makitoInvoices ??= []
@@ -702,6 +778,7 @@ function start() {
     catalogue = []
     productsForProfit = []
     savedSales = []
+    missionRoot.replaceChildren()
     makitoInvoices = []
     element('makito-list').replaceChildren()
     element('makito-import').reset()
@@ -2026,7 +2103,7 @@ function start() {
   }
 
   async function refresh() {
-    const { hubPending, products, orders, sales, clients, orderHistory, makitoInvoices: invoices, productionLines: lines } = await api()
+    const { hubPending, products, orders, sales, clients, orderHistory, mission27, makitoInvoices: invoices, productionLines: lines } = await api()
     renderHub(hubPending)
     productionLines = lines
     productsForProfit = products
@@ -2036,6 +2113,11 @@ function start() {
     if (view === 'makito') renderMakito()
     savedClients = clients
     savedOrderHistory = orderHistory
+    panel27(missionRoot,mission27,[...orderHistory,...sales],invoices,today(),data=>run(async()=>{
+      await api('/mission27',data)
+      await refresh()
+      missionRoot.querySelector('details').open=true
+    },'Missão 5 000 € · Conferência guardada.'))
     updateOpportunities()
     if (view === 'clients') renderClients()
     if (view === 'reports') renderReport()
