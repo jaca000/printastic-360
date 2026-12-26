@@ -328,7 +328,7 @@ function start() {
   let vaultSession
   const tabSessionKey = 'printastic360-tab-session-v1'
   const tabSessionDuration = 8 * 60 * 60 * 1000
-  const vaultEndpoint = 'https://198.245.56.245'
+  const vaultEndpoint = location.origin === 'https://360.printastical.pt' ? location.origin : 'https://198.245.56.245'
   const encryption = { name: 'AES-GCM', length: 256 }
 
   function tabSession(value) {
