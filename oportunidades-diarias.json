@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "recentNames": {
     "caneca cerã mica subl 200 ml mini sublim personalizã vel": "2026-12-18",
     "copo de parede dupla 250 ml falun personalizã vel": "2026-12-18",
@@ -32,33 +32,35 @@
     "caneca de grés 160 ml sensa personalizável": "2026-12-25",
     "tábua de cortar em bambu bayba clean personalizável": "2026-12-25",
     "caneca dupla parede trumbo personalizável": "2026-12-26",
-    "tábua de corte pequeno petit ellwood personalizável": "2026-12-26"
+    "tábua de corte pequeno petit ellwood personalizável": "2026-12-26",
+    "caneca sublimação vidro 300ml sublimatt personalizável": "2026-12-27",
+    "vela com base em madeira pentas personalizável": "2026-12-27"
   },
   "checkedEmpty": false,
   "items": [
     {
-      "name": "Caneca dupla parede Trumbo personalizável",
+      "name": "Caneca sublimação vidro 300ml Sublimatt personalizável",
       "supplier": "Garrampa",
       "country": "PT",
-      "url": "https://garrampa.pt/p/trumbo-caneca-dupla-parede",
+      "url": "https://garrampa.pt/p/sublimatt-caneca-sublimacao-vidro-300ml",
       "season": "Natal e presentes de equipa",
       "idea": "Ilustra uma profissão com o nome e uma frase divertida",
       "audience": "Famílias e professores",
-      "image": "https://cdn.garrampa.pt/products/15/ref/15MO8313/15MO8313-16-print.jpg",
-      "buyPrice": "2,02 € no catálogo",
+      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6117/15MO6117-26-print.jpg",
+      "buyPrice": "2,07 € no catálogo",
       "sellPrice": "A calcular após portes e personalização",
       "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
     },
     {
-      "name": "Tábua de corte pequeno Petit Ellwood personalizável",
+      "name": "Vela com base em madeira Pentas personalizável",
       "supplier": "Garrampa",
       "country": "PT",
-      "url": "https://garrampa.pt/p/petit-ellwood-tabua-de-corte-pequeno",
+      "url": "https://garrampa.pt/p/pentas",
       "season": "Natal e presentes de equipa",
       "idea": "Prepara uma gravação com monograma e data comemorativa",
       "audience": "Empresas e eventos",
-      "image": "https://cdn.garrampa.pt/products/15/sku/158860-40/mo8860_40.jpg",
-      "buyPrice": "1,65 € no catálogo",
+      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6282/mo6282-40.jpeg",
+      "buyPrice": "1,79 € no catálogo",
       "sellPrice": "A calcular após portes e personalização",
       "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
     }
@@ -451,6 +453,8 @@
     "https://garrampa.pt/p/sensa-caneca-de-gres-160-ml": "2026-12-25",
     "https://garrampa.pt/p/bayba-clean": "2026-12-25",
     "https://garrampa.pt/p/trumbo-caneca-dupla-parede": "2026-12-26",
-    "https://garrampa.pt/p/petit-ellwood-tabua-de-corte-pequeno": "2026-12-26"
+    "https://garrampa.pt/p/petit-ellwood-tabua-de-corte-pequeno": "2026-12-26",
+    "https://garrampa.pt/p/sublimatt-caneca-sublimacao-vidro-300ml": "2026-12-27",
+    "https://garrampa.pt/p/pentas": "2026-12-27"
   }
 }
