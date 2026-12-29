@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "recentNames": {
     "caneca cerã mica subl 200 ml mini sublim personalizã vel": "2026-12-18",
     "copo de parede dupla 250 ml falun personalizã vel": "2026-12-18",
@@ -37,22 +37,8 @@
     "vela com base em madeira pentas personalizável": "2026-12-27",
     "caneca sublimação vidro 300ml sublimgloss personalizável": "2026-12-28"
   },
-  "checkedEmpty": false,
-  "items": [
-    {
-      "name": "Caneca sublimação vidro 300ml Sublimgloss personalizável",
-      "supplier": "Garrampa",
-      "country": "PT",
-      "url": "https://garrampa.pt/p/sublimgloss-caneca-sublimacao-vidro-300ml",
-      "season": "Natal e presentes de equipa",
-      "idea": "Ilustra uma profissão com o nome e uma frase divertida",
-      "audience": "Famílias e professores",
-      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6118/15MO6118-22-print.jpg",
-      "buyPrice": "2,07 € no catálogo",
-      "sellPrice": "A calcular após portes e personalização",
-      "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
-    }
-  ],
+  "checkedEmpty": true,
+  "items": [],
   "sources": [
     {
       "supplier": "Garrampa",
