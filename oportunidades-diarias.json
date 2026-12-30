@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "recentNames": {
     "caneca cerã mica subl 200 ml mini sublim personalizã vel": "2026-12-18",
     "copo de parede dupla 250 ml falun personalizã vel": "2026-12-18",
@@ -59,18 +59,18 @@
     {
       "supplier": "Print e Poupe",
       "country": "PT",
-      "checked": true,
-      "pagesChecked": 1,
-      "pagesUnavailable": 0,
-      "found": 10
+      "checked": false,
+      "pagesChecked": 0,
+      "pagesUnavailable": 1,
+      "found": 0
     },
     {
       "supplier": "Cola-me",
       "country": "PT",
-      "checked": true,
-      "pagesChecked": 1,
-      "pagesUnavailable": 0,
-      "found": 20
+      "checked": false,
+      "pagesChecked": 0,
+      "pagesUnavailable": 1,
+      "found": 0
     },
     {
       "supplier": "Sublimet",
