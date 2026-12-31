@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "recentNames": {
     "caneca cerã mica subl 200 ml mini sublim personalizã vel": "2026-12-18",
     "copo de parede dupla 250 ml falun personalizã vel": "2026-12-18",
@@ -35,10 +35,25 @@
     "tábua de corte pequeno petit ellwood personalizável": "2026-12-26",
     "caneca sublimação vidro 300ml sublimatt personalizável": "2026-12-27",
     "vela com base em madeira pentas personalizável": "2026-12-27",
-    "caneca sublimação vidro 300ml sublimgloss personalizável": "2026-12-28"
+    "caneca sublimação vidro 300ml sublimgloss personalizável": "2026-12-28",
+    "agenda flinex": "2026-12-31"
   },
-  "checkedEmpty": true,
-  "items": [],
+  "checkedEmpty": false,
+  "items": [
+    {
+      "name": "Agenda Flinex",
+      "supplier": "Cola-me",
+      "country": "PT",
+      "url": "https://www.colame.net/produto/agenda-flinex/",
+      "season": "Natal e presentes de equipa",
+      "idea": "Cria uma capa com iniciais e um grafismo da profissão",
+      "audience": "Empresas e professores",
+      "image": "https://www.colame.net/wp-content/uploads/2026/05/2734-W-324x324.jpg",
+      "buyPrice": "€ 4,15 no catálogo",
+      "sellPrice": "A calcular após portes e personalização",
+      "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha Natal e presentes de equipa."
+    }
+  ],
   "sources": [
     {
       "supplier": "Garrampa",
@@ -59,18 +74,18 @@
     {
       "supplier": "Print e Poupe",
       "country": "PT",
-      "checked": false,
-      "pagesChecked": 0,
-      "pagesUnavailable": 1,
-      "found": 0
+      "checked": true,
+      "pagesChecked": 1,
+      "pagesUnavailable": 0,
+      "found": 8
     },
     {
       "supplier": "Cola-me",
       "country": "PT",
-      "checked": false,
-      "pagesChecked": 0,
-      "pagesUnavailable": 1,
-      "found": 0
+      "checked": true,
+      "pagesChecked": 1,
+      "pagesUnavailable": 0,
+      "found": 18
     },
     {
       "supplier": "Sublimet",
@@ -263,7 +278,8 @@
     "https://garrampa.pt/p/mansan-cuchillo-plegable-de-bambu": "2026-12-19",
     "https://garrampa.pt/p/petit-ellwood-tabua-de-corte-pequeno": "2026-12-19",
     "https://garrampa.pt/p/espresso": "2026-12-19",
-    "https://garrampa.pt/p/bayin-set-juego-de-6-posavasos-de-bambu": "2026-12-19"
+    "https://garrampa.pt/p/bayin-set-juego-de-6-posavasos-de-bambu": "2026-12-19",
+    "https://www.colame.net/produto/agenda-flinex/": "2026-12-31"
   },
   "lastShown": {
     "https://printepoupe.com/loja/abre-garrafas-50-x-90-mm-magnetico-para-personalizar": "2026-12-16",
@@ -430,6 +446,7 @@
     "https://garrampa.pt/p/petit-ellwood-tabua-de-corte-pequeno": "2026-12-26",
     "https://garrampa.pt/p/sublimatt-caneca-sublimacao-vidro-300ml": "2026-12-27",
     "https://garrampa.pt/p/pentas": "2026-12-27",
-    "https://garrampa.pt/p/sublimgloss-caneca-sublimacao-vidro-300ml": "2026-12-28"
+    "https://garrampa.pt/p/sublimgloss-caneca-sublimacao-vidro-300ml": "2026-12-28",
+    "https://www.colame.net/produto/agenda-flinex/": "2026-12-31"
   }
 }
