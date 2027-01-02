@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "recentNames": {
     "caneca cerã mica subl 200 ml mini sublim personalizã vel": "2026-12-18",
     "copo de parede dupla 250 ml falun personalizã vel": "2026-12-18",
@@ -39,22 +39,8 @@
     "agenda flinex": "2026-12-31",
     "copo de shot 28ml songo personalizável": "2027-01-01"
   },
-  "checkedEmpty": false,
-  "items": [
-    {
-      "name": "Copo de shot 28ml Songo personalizável",
-      "supplier": "Garrampa",
-      "country": "PT",
-      "url": "https://garrampa.pt/p/songo",
-      "season": "São Valentim e Dia do Pai",
-      "idea": "Aplica o emblema da equipa e um nome diferente em cada peça",
-      "audience": "Clubes e empresas",
-      "image": "https://cdn.garrampa.pt/products/15/ref/15MO6431/15MO6431-22-print.jpg",
-      "buyPrice": "0,72 € no catálogo",
-      "sellPrice": "A calcular após portes e personalização",
-      "recommendation": "Faz uma amostra e abre pré-encomendas para a campanha São Valentim e Dia do Pai."
-    }
-  ],
+  "checkedEmpty": true,
+  "items": [],
   "sources": [
     {
       "supplier": "Garrampa",
